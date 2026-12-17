@@ -15,8 +15,8 @@ three questions on a real sample before applying.
 - That is not much comfort. Median weak share falls from 72% for projects scoring below 5.0,
   to 54% in the middle, to **37% for projects scoring 7.0 and above**. Better, but not clean,
   and the median project across the sample is still at 60%.
-- A handful of tiny utility packages, all scoring under 5, are reached by a sixth or more of a
-  sample of 90 unrelated projects.
+- Twelve tiny utility packages, all scoring under 5, are each reached by between 13 and 16 of
+  a sample of 90 unrelated projects.
 - The most-failed Scorecard checks are the two projects have to opt into, so a plain ranking of
   "most failed checks" mostly measures participation.
 - 16% of dependency edges have no Scorecard at all. They are excluded, not counted as good.
@@ -78,7 +78,7 @@ Three things cost time here and are not in the documentation, so they are writte
 - **Matching a repo to a package by name picks mirrors and placeholders.** This sample contains
   the npm package `three.js`, an abandoned mirror stuck at 0.77.1, rather than `three`, the real
   three.js package. Both resolve back to `mrdoob/three.js`, so nothing in the data flags it.
-  Twelve of the 60 npm and PyPI projects here have ten or fewer published versions, which is
+  Twelve of the 60 npm and PyPI projects here have twelve or fewer published versions, which is
   the tell. Dropping all twelve barely moves the result, and the report shows by how much, but
   a real study should match on published metadata instead.
 - **deps.dev has no resolved dependency graphs for Go.** `:dependencies` returns 404 for every
