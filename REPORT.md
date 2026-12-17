@@ -18,7 +18,8 @@ chain BEAR describes, Syft SBOMs into GUAC with GUAC's own OSV and deps.dev look
   figure lands anywhere from 11% to 33% depending on the sample, against 33% to 37% by stars, so that
   part is less settled than the median.
 - **The same small weak packages show up in the star and dependents samples**: pyyaml, h11,
-  mdurl, annotated-types, function-bind and hasown.
+  mdurl, annotated-types, function-bind and hasown. In the Criticality sample function-bind and
+  hasown are again among the most shared, but Go's go-spew and npm's debug lead.
 - **Low scores on those packages mostly describe their size, not neglect.** None of the 12 most
   shared ones has a known vulnerability in its latest release, 7 of the 8 npm ones have a single
   maintainer, and their low scores come mainly from practice checks: 10 of 12 fail Code-Review,
@@ -213,6 +214,10 @@ Both ways of ranking by importance agree that stars made the median look worse t
 to 30 points. They disagree on how clean the best projects are: 11% by dependents, 25% to 33% by
 Criticality Score. So the safe statement is about the median; the top band depends on how the
 sample is drawn, which is itself an answer to BEAR's sampling question.
+
+The shared weak points shift too. function-bind and hasown again each sit under 9 of the 90,
+but the list is now led by Go's `github.com/davecgh/go-spew` (12 of 90) and npm's `debug` (11),
+and the Python packages fall back: pyyaml 6, h11 4, mdurl and annotated-types 3 each.
 
 ## Fair reporting: neglected, or small and finished?
 
@@ -450,5 +455,7 @@ holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packa
 Scorecards first seen in those samples are in `project_scorecards_extra.json`. `scripts/11` and
 `12` reproduce "Through GUAC" into `guac_by_project.csv`; they need Syft, GUAC and git.
 
-`python -m unittest discover -s tests` runs 22 offline tests that check the committed data and
-every headline number above; GitHub Actions runs them on each push.
+`python -m unittest discover -s tests` runs 27 offline tests that check the committed data and
+every number above that can be computed from it. The checks that ask a live service, the source
+agreement against `api.securityscorecards.dev`, the OSV counts and the GUAC run, are not tested.
+GitHub Actions runs the tests on each push.

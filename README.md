@@ -57,7 +57,7 @@ python3 scripts/09_resample_by_criticality.py          # the sample ranked by Cr
 python3 scripts/10_check_stale_picks.py                # which old picks are stand-ins
 SYFT=... GUACGQL=... GUACONE=... bash scripts/11_guac_pipeline.sh   # Syft SBOMs into GUAC
 python3 scripts/12_guac_query.py                       # the GUAC results, checked against OSV
-python -m unittest discover -s tests                   # 22 offline tests, also run in CI
+python -m unittest discover -s tests                   # 27 offline tests, also run in CI
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
