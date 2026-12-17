@@ -10,13 +10,14 @@ again under Limits.
 
 ## In short
 
-- **Projects people actually depend on have much cleaner trees.** Ranked by how many packages
-  depend on them rather than by stars, npm and PyPI projects scoring 7.0 or above have a median
-  of **11%** weak dependencies, and the link between a project's score and its dependencies is
-  stronger (r = -0.64). The star-ranked sample, half of which have fewer than 100 dependents,
-  had made inherited risk look much worse (median 63% weak against 40%).
-- **The same small weak packages show up under both samples**: pyyaml, h11, mdurl,
-  annotated-types, function-bind and hasown.
+- **Ranking by stars overstated inherited risk.** Two better samples agree. Ranked by OpenSSF
+  Criticality Score, the median project has **44%** of its scored dependencies below 5.0, and
+  **34%** once 15 stale picks are set aside; ranked by number of dependents (npm and PyPI only)
+  it is **40%**. Ranked by stars it was 60%. For projects that themselves score 7.0 or above the
+  figure lands anywhere from 11% to 33% depending on the sample, against 33% to 37% by stars, so that
+  part is less settled than the median.
+- **The same small weak packages show up in the star and dependents samples**: pyyaml, h11,
+  mdurl, annotated-types, function-bind and hasown.
 - **Low scores on those packages mostly describe their size, not neglect.** None of the 12 most
   shared ones has a known vulnerability in its latest release, 7 of the 8 npm ones have a single
   maintainer, and their low scores come mainly from practice checks: 10 of 12 fail Code-Review,
@@ -149,8 +150,8 @@ BEAR's first open question is how to choose a fair sample, and whether OpenSSF C
 could help. Its Google Cloud hosting was turned down on 29 August 2026
 (`ossf/criticality_score#833`): the old bucket still lists snapshots but every download answers
 403. The last snapshot, dated 2025-07-25 and made by the last successful run, now sits in the
-`data/` directory of the `ossf/criticality_score` repository. I found that only after this
-check, so the resample below uses the score's strongest input instead.
+`data/` directory of the `ossf/criticality_score` repository. That was found after the first
+resample below, which uses the score's strongest input instead; the second uses the snapshot.
 
 The strongest input to Criticality Score is how many other packages depend on a project, and
 deps.dev serves that openly for npm and PyPI, though not for Go. So the same 500-repository frame
@@ -172,12 +173,41 @@ mirror packages survives the change.
 | median for projects scoring 7.0 and above | 33% (n=9) | **11%** (n=12) |
 | dependency edges with no Scorecard | 15% | 18% |
 
-So the headline of the star sample overstated inherited risk where it matters most. Among
-packages that thousands of others depend on, a good Scorecard score goes with a clean tree:
-the top band sits at 11% weak. Poorly scored projects stay as bad as before. The shared weak
-points hold, though: python-dateutil and pyyaml each sit under 9 of the 60, and h11, mdurl,
+Among packages that thousands of others depend on, a good Scorecard score goes with a much
+cleaner tree: the top band sits at 11% weak. Poorly scored projects stay as bad as before. The
+shared weak points hold, though: python-dateutil and pyyaml each sit under 9 of the 60, and h11, mdurl,
 annotated-types, function-bind and hasown under 5 to 7, which is most of the list from the star
 sample.
+
+
+### Ranked by Criticality Score itself
+
+`scripts/09_resample_by_criticality.py` takes the 2025-07-25 snapshot (checked by SHA-256),
+filters repositories by language (npm: JavaScript or TypeScript; PyPI: Python; Go: Go), walks down
+by `default_score` and keeps each one that publishes a package resolving back to it under the
+same rule as before, until 30 per ecosystem. It took 96, 144 and 96 tries. Unlike the dependents
+ranking, this covers Go, still direct-only. Only 6, 7 and 5 of the 30 are also in the star sample.
+
+The rule's weak spot showed up again. 15 of the 90 sampled versions were published before July
+2024, and `scripts/10_check_stale_picks.py` checks why: 13 are stand-ins, with a newer package or
+module path that deps.dev ties to the same repository (`three.js` for `three`, `angular-cli` for
+`@angular/cli`, Go's `traefik` v1 where `/v2` and `/v3` exist, and so on). One, `request` 2.88.2,
+is the package's own final release. One, `opentelemetry-collector`, is unclear. The table gives
+the result with and without all 15.
+
+| median share of weak dependencies | stars | dependents | Criticality | Criticality, 15 stale out |
+|---|---|---|---|---|
+| all three ecosystems | 60% (n=59) | | 44% (n=70) | 34% (n=57) |
+| npm and PyPI | 63% (n=36) | 40% (n=48) | 43% (n=44) | 33% (n=38) |
+| Go, direct only | 57% (n=23) | | 44% (n=26) | 34% (n=19) |
+| projects scoring 7.0 and above, all three | 37% (n=12) | | 33% (n=30) | 26% (n=26) |
+| projects scoring 7.0 and above, npm and PyPI | 33% (n=9) | 11% (n=12) | 29% (n=20) | 25% (n=19) |
+| r, project score against weak share, all three | -0.46 | | -0.43 | -0.42 |
+
+Both ways of ranking by importance agree that stars made the median look worse than it is, by 16
+to 30 points. They disagree on how clean the best projects are: 11% by dependents, 25% to 33% by
+Criticality Score. So the safe statement is about the median; the top band depends on how the
+sample is drawn, which is itself an answer to BEAR's sampling question.
 
 ## Fair reporting: neglected, or small and finished?
 
@@ -328,9 +358,8 @@ the same repository and inheriting the parent's own score. Removing them moves r
   months before the pull. Anything that changed since, a release or a fixed check, is not seen.
 - The dependents sample covers npm and PyPI only, because deps.dev serves no dependents counts
   for Go, and it ranks within the same star-limited frame rather than across every package.
-- OpenSSF Criticality Score was not used for the sample. Its hosting ended on 29 August 2026 and
-  its last snapshot, from July 2025, moved to the `ossf/criticality_score` repository, which I found
-  after this pass. A next step is to redo the resample with it.
+- The Criticality Score snapshot is from July 2025, 17 months before the pull, so repositories
+  that became important since then are missing from it.
 - **deps.dev serves no resolved dependency graphs for Go.** `:dependencies` returns 404 for
   every Go module; only declared `go.mod` requirements are available. Go is therefore
   direct-only in the main analysis, while npm and PyPI are full transitive graphs. The Syft
@@ -355,8 +384,8 @@ the same repository and inheriting the parent's own score. Removing them moves r
   little: r goes from -0.464 to -0.445, the mean dependency score from 4.82 to 4.84, and the
   median weak share from 60% to 56%. A real study should match repositories to packages by
   their published metadata, not by name.
-- Stars are a poor proxy for importance. OpenSSF Criticality Score would be the better
-  frame and is what BEAR itself suggests.
+- Stars are a poor proxy for importance: ranking by Criticality Score or by dependents moved the
+  median weak share from 60% to between 34% and 44%.
 
 ## Reproducing
 
@@ -371,4 +400,9 @@ which `scripts/05_syft_check.py` reproduces into `syft_comparison.csv` and `go_i
 holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packages Syft found.
 `scripts/06` to `08` reproduce the sample, fair-reporting and vulnerability sections into
 `projects_by_dependents.csv`, `dependencies_by_dependents.csv`, `frame_resolved.json` and
-`weak_packages.csv`; scorecards first seen there are in `project_scorecards_extra.json`.
+`weak_packages.csv`; `scripts/09` and `10` reproduce the Criticality sample into
+`sample_by_criticality.json`, `projects_by_criticality.csv` and `dependencies_by_criticality.csv`.
+Scorecards first seen in those samples are in `project_scorecards_extra.json`.
+
+`python -m unittest discover -s tests` runs 21 offline tests that check the committed data and
+every headline number above; GitHub Actions runs them on each push.

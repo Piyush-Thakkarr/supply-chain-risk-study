@@ -10,12 +10,12 @@ three questions on a real sample before applying.
 
 ## What it found
 
-- **Projects people actually depend on have much cleaner trees.** Ranked by number of dependents
-  instead of stars, npm and PyPI projects scoring 7.0 or above have a median of **11%** weak
-  dependencies, and the median project 40%. The star-ranked sample, half of which have fewer
-  than 100 dependents, had shown 63%.
-- Better-scoring projects carry fewer weak dependencies in both samples: r = -0.46 on the star
-  sample of 90, r = -0.64 on the dependents sample of npm and PyPI.
+- **Ranking by stars overstated inherited risk.** Ranked by OpenSSF Criticality Score, the
+  median project has 44% weak dependencies (34% with 15 stale picks set aside); ranked by number
+  of dependents, 40% for npm and PyPI. By stars it was 60%. How clean the best-scoring projects
+  are depends on the sample: 11% to 33% weak, against 33% to 37% by stars.
+- Better-scoring projects carry fewer weak dependencies in every sample: r = -0.46 by stars,
+  -0.43 by Criticality Score, -0.64 by dependents (npm and PyPI).
 - The same small weak packages turn up under both samples: pyyaml, h11, mdurl, annotated-types,
   function-bind and hasown.
 - Those packages look neglected on paper but mostly are not: none of the 12 most shared has a
@@ -30,9 +30,8 @@ three questions on a real sample before applying.
   side, so "depends on a vulnerable package" needs a defined view.
 - 16% of dependency edges have no Scorecard; all scores are dated 24 August 2026; and the two
   official score sources disagree enough to flip about one classification in 14.
-- OpenSSF Criticality Score, suggested for sampling, was not used: its Google Cloud hosting ended
-  on 29 August 2026 and its last snapshot, from July 2025, moved into the `ossf/criticality_score`
-  repository, which I found after this pass.
+- Matching a repository to a package by name keeps picking old stand-ins: 13 of 90 in the
+  Criticality sample are an old package or Go module path where a newer one exists.
 
 ![project score against weak dependency share](fig1_parent_vs_weak_deps.png)
 
@@ -50,6 +49,9 @@ SYFT=/path/to/syft python3 scripts/05_syft_check.py   # the Syft comparison, nee
 python3 scripts/06_resample_by_dependents.py           # the sample ranked by dependents
 python3 scripts/07_fair_reporting.py                   # the 12 shared weak packages, score dates
 python3 scripts/08_syft_vulns.py                       # OSV on what Syft found
+python3 scripts/09_resample_by_criticality.py          # the sample ranked by Criticality Score
+python3 scripts/10_check_stale_picks.py                # which old picks are stand-ins
+python -m unittest discover -s tests                   # 21 offline tests, also run in CI
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
@@ -78,6 +80,7 @@ report describes.
 | `data/frame.json`, `data/frame_resolved.json` | the 500-repo star frame per language, and which repos resolve to a package, with dependents counts |
 | `data/projects_by_dependents.csv`, `data/dependencies_by_dependents.csv` | the sample ranked by dependents and its 1,461 dependency edges |
 | `data/weak_packages.csv` | release history, maintainers, vulnerabilities and Scorecard detail for the 12 shared weak packages |
+| `data/sample_by_criticality.json`, `data/projects_by_criticality.csv`, `data/dependencies_by_criticality.csv` | the sample ranked by Criticality Score (snapshot 2025-07-25) and its 7,811 dependency edges |
 | `data/project_scorecards_extra.json` | Scorecard results for projects first seen in the dependents sample |
 | `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
 
