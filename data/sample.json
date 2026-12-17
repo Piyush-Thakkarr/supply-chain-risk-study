@@ -1,0 +1,750 @@
+{
+ "rule": "most-starred GitHub repos per language (stars>5000) that publish a package deps.dev resolves back to that repo, taking the registry default version (isDefault), and whose default version has >=1 resolved dependency; first 30 per ecosystem in star order",
+ "pulled_utc": "2026-12-17T06:30:14Z",
+ "sample": {
+  "npm": [
+   {
+    "package": "three.js",
+    "version": "0.77.1",
+    "n_dep_nodes": 1,
+    "repo": "mrdoob/three.js",
+    "stars": 121426,
+    "system": "npm"
+   },
+   {
+    "package": "axios",
+    "version": "1.22.0",
+    "n_dep_nodes": 28,
+    "repo": "axios/axios",
+    "stars": 109444,
+    "system": "npm"
+   },
+   {
+    "package": "uptime-kuma",
+    "version": "2.0.0-dev.0",
+    "n_dep_nodes": 693,
+    "repo": "louislam/uptime-kuma",
+    "stars": 95645,
+    "system": "npm"
+   },
+   {
+    "package": "clean-code-javascript",
+    "version": "2.2.5",
+    "n_dep_nodes": 1567,
+    "repo": "ryanmcdermott/clean-code-javascript",
+    "stars": 94668,
+    "system": "npm"
+   },
+   {
+    "package": "json-server",
+    "version": "1.0.0-beta.15",
+    "n_dep_nodes": 41,
+    "repo": "typicode/json-server",
+    "stars": 75749,
+    "system": "npm"
+   },
+   {
+    "package": "express",
+    "version": "5.3.0",
+    "n_dep_nodes": 67,
+    "repo": "expressjs/express",
+    "stars": 69738,
+    "system": "npm"
+   },
+   {
+    "package": "chart.js",
+    "version": "4.6.3",
+    "n_dep_nodes": 1,
+    "repo": "chartjs/Chart.js",
+    "stars": 67866,
+    "system": "npm"
+   },
+   {
+    "package": "webpack",
+    "version": "5.113.0",
+    "n_dep_nodes": 61,
+    "repo": "webpack/webpack",
+    "stars": 66007,
+    "system": "npm"
+   },
+   {
+    "package": "gatsby",
+    "version": "5.16.1",
+    "n_dep_nodes": 1382,
+    "repo": "gatsbyjs/gatsby",
+    "stars": 55907,
+    "system": "npm"
+   },
+   {
+    "package": "open-source-mac-os-apps",
+    "version": "3.9.4",
+    "n_dep_nodes": 225,
+    "repo": "serhii-londar/open-source-mac-os-apps",
+    "stars": 52380,
+    "system": "npm"
+   },
+   {
+    "package": "semantic-ui",
+    "version": "2.5.0",
+    "n_dep_nodes": 562,
+    "repo": "Semantic-Org/Semantic-UI",
+    "stars": 50973,
+    "system": "npm"
+   },
+   {
+    "package": "30-days-of-javascript",
+    "version": "3.3.5",
+    "n_dep_nodes": 162,
+    "repo": "Asabeneh/30-Days-Of-JavaScript",
+    "stars": 47066,
+    "system": "npm"
+   },
+   {
+    "package": "monaco-editor",
+    "version": "0.58.0",
+    "n_dep_nodes": 4,
+    "repo": "microsoft/monaco-editor",
+    "stars": 47059,
+    "system": "npm"
+   },
+   {
+    "package": "reactjs-interview-questions",
+    "version": "3.8.9",
+    "n_dep_nodes": 221,
+    "repo": "sudheerj/reactjs-interview-questions",
+    "stars": 44915,
+    "system": "npm"
+   },
+   {
+    "package": "front-end-interview-handbook",
+    "version": "3.5.8",
+    "n_dep_nodes": 206,
+    "repo": "yangshun/front-end-interview-handbook",
+    "stars": 43993,
+    "system": "npm"
+   },
+   {
+    "package": "pm2",
+    "version": "7.1.4",
+    "n_dep_nodes": 38,
+    "repo": "Unitech/pm2",
+    "stars": 43347,
+    "system": "npm"
+   },
+   {
+    "package": "phaser",
+    "version": "4.3.0",
+    "n_dep_nodes": 1,
+    "repo": "phaserjs/phaser",
+    "stars": 41081,
+    "system": "npm"
+   },
+   {
+    "package": "tesseract.js",
+    "version": "7.0.0",
+    "n_dep_nodes": 12,
+    "repo": "naptha/tesseract.js",
+    "stars": 38900,
+    "system": "npm"
+   },
+   {
+    "package": "wtfjs",
+    "version": "1.22.8",
+    "n_dep_nodes": 203,
+    "repo": "denysdovhan/wtfjs",
+    "stars": 37688,
+    "system": "npm"
+   },
+   {
+    "package": "sillytavern",
+    "version": "1.19.1",
+    "n_dep_nodes": 625,
+    "repo": "SillyTavern/SillyTavern",
+    "stars": 36837,
+    "system": "npm"
+   },
+   {
+    "package": "cyberchef",
+    "version": "11.7.0",
+    "n_dep_nodes": 376,
+    "repo": "gchq/CyberChef",
+    "stars": 36768,
+    "system": "npm"
+   },
+   {
+    "package": "react-beautiful-dnd",
+    "version": "13.1.1",
+    "n_dep_nodes": 20,
+    "repo": "atlassian/react-beautiful-dnd",
+    "stars": 33860,
+    "system": "npm"
+   },
+   {
+    "package": "sharp",
+    "version": "0.35.6",
+    "n_dep_nodes": 31,
+    "repo": "lovell/sharp",
+    "stars": 32926,
+    "system": "npm"
+   },
+   {
+    "package": "gulp",
+    "version": "5.0.1",
+    "n_dep_nodes": 143,
+    "repo": "gulpjs/gulp",
+    "stars": 32898,
+    "system": "npm"
+   },
+   {
+    "package": "docsify",
+    "version": "5.1.0",
+    "n_dep_nodes": 7,
+    "repo": "docsifyjs/docsify",
+    "stars": 31626,
+    "system": "npm"
+   },
+   {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "n_dep_nodes": 177,
+    "repo": "webtorrent/webtorrent",
+    "stars": 31494,
+    "system": "npm"
+   },
+   {
+    "package": "jspdf",
+    "version": "4.2.1",
+    "n_dep_nodes": 22,
+    "repo": "parallax/jsPDF",
+    "stars": 31318,
+    "system": "npm"
+   },
+   {
+    "package": "plyr",
+    "version": "3.8.5",
+    "n_dep_nodes": 4,
+    "repo": "sampotts/plyr",
+    "stars": 29953,
+    "system": "npm"
+   },
+   {
+    "package": "vue-cli",
+    "version": "2.9.6",
+    "n_dep_nodes": 254,
+    "repo": "vuejs/vue-cli",
+    "stars": 29471,
+    "system": "npm"
+   },
+   {
+    "package": "standard",
+    "version": "17.1.2",
+    "n_dep_nodes": 266,
+    "repo": "standard/standard",
+    "stars": 29432,
+    "system": "npm"
+   }
+  ],
+  "pypi": [
+   {
+    "package": "hermes-agent",
+    "version": "0.19.0",
+    "n_dep_nodes": 60,
+    "repo": "NousResearch/hermes-agent",
+    "stars": 273641,
+    "system": "pypi"
+   },
+   {
+    "package": "markitdown",
+    "version": "0.1.10",
+    "n_dep_nodes": 17,
+    "repo": "microsoft/markitdown",
+    "stars": 202377,
+    "system": "pypi"
+   },
+   {
+    "package": "transformers",
+    "version": "5.27.1",
+    "n_dep_nodes": 32,
+    "repo": "huggingface/transformers",
+    "stars": 169930,
+    "system": "pypi"
+   },
+   {
+    "package": "browser-use",
+    "version": "1.0.12",
+    "n_dep_nodes": 59,
+    "repo": "browser-use/browser-use",
+    "stars": 123709,
+    "system": "pypi"
+   },
+   {
+    "package": "vllm",
+    "version": "0.35.0",
+    "n_dep_nodes": 199,
+    "repo": "vllm-project/vllm",
+    "stars": 98991,
+    "system": "pypi"
+   },
+   {
+    "package": "thefuck",
+    "version": "3.32.0",
+    "n_dep_nodes": 6,
+    "repo": "nvbn/thefuck",
+    "stars": 98265,
+    "system": "pypi"
+   },
+   {
+    "package": "PaddleOCR",
+    "version": "3.8.0",
+    "n_dep_nodes": 63,
+    "repo": "PaddlePaddle/PaddleOCR",
+    "stars": 94568,
+    "system": "pypi"
+   },
+   {
+    "package": "django",
+    "version": "6.1.4",
+    "n_dep_nodes": 2,
+    "repo": "django/django",
+    "stars": 90160,
+    "system": "pypi"
+   },
+   {
+    "package": "crawl4ai",
+    "version": "0.9.6",
+    "n_dep_nodes": 95,
+    "repo": "unclecode/crawl4ai",
+    "stars": 89091,
+    "system": "pypi"
+   },
+   {
+    "package": "LlamaFactory",
+    "version": "0.9.5",
+    "n_dep_nodes": 129,
+    "repo": "hiyouga/LlamaFactory",
+    "stars": 76597,
+    "system": "pypi"
+   },
+   {
+    "package": "flask",
+    "version": "3.1.3",
+    "n_dep_nodes": 6,
+    "repo": "pallets/flask",
+    "stars": 73585,
+    "system": "pypi"
+   },
+   {
+    "package": "scikit-learn",
+    "version": "1.10.0",
+    "n_dep_nodes": 6,
+    "repo": "scikit-learn/scikit-learn",
+    "stars": 68547,
+    "system": "pypi"
+   },
+   {
+    "package": "DeepTutor",
+    "version": "1.7.7",
+    "n_dep_nodes": 75,
+    "repo": "HKUDS/DeepTutor",
+    "stars": 67924,
+    "system": "pypi"
+   },
+   {
+    "package": "gpt4free",
+    "version": "0.0.0",
+    "n_dep_nodes": 13,
+    "repo": "xtekky/gpt4free",
+    "stars": 67221,
+    "system": "pypi"
+   },
+   {
+    "package": "scrapy",
+    "version": "2.20.0",
+    "n_dep_nodes": 47,
+    "repo": "scrapy/scrapy",
+    "stars": 65913,
+    "system": "pypi"
+   },
+   {
+    "package": "litellm",
+    "version": "1.115.0.dev2",
+    "n_dep_nodes": 60,
+    "repo": "BerriAI/litellm",
+    "stars": 65179,
+    "system": "pypi"
+   },
+   {
+    "package": "localstack",
+    "version": "2026.8.2",
+    "n_dep_nodes": 29,
+    "repo": "localstack/localstack",
+    "stars": 65081,
+    "system": "pypi"
+   },
+   {
+    "package": "keras",
+    "version": "3.16.0",
+    "n_dep_nodes": 12,
+    "repo": "keras-team/keras",
+    "stars": 64487,
+    "system": "pypi"
+   },
+   {
+    "package": "crewAI",
+    "version": "1.15.52",
+    "n_dep_nodes": 114,
+    "repo": "crewAIInc/crewAI",
+    "stars": 61968,
+    "system": "pypi"
+   },
+   {
+    "package": "pathway",
+    "version": "0.34.0",
+    "n_dep_nodes": 128,
+    "repo": "pathwaycom/pathway",
+    "stars": 61871,
+    "system": "pypi"
+   },
+   {
+    "package": "mempalace",
+    "version": "3.12.0",
+    "n_dep_nodes": 84,
+    "repo": "MemPalace/mempalace",
+    "stars": 60970,
+    "system": "pypi"
+   },
+   {
+    "package": "serviette",
+    "version": "0.1.8",
+    "n_dep_nodes": 255,
+    "repo": "pathwaycom/serviette",
+    "stars": 58584,
+    "system": "pypi"
+   },
+   {
+    "package": "rich",
+    "version": "15.0.0",
+    "n_dep_nodes": 3,
+    "repo": "Textualize/rich",
+    "stars": 58072,
+    "system": "pypi"
+   },
+   {
+    "package": "freqtrade",
+    "version": "2026.11.0",
+    "n_dep_nodes": 80,
+    "repo": "freqtrade/freqtrade",
+    "stars": 58014,
+    "system": "pypi"
+   },
+   {
+    "package": "VibeVoice",
+    "version": "0.0.1",
+    "n_dep_nodes": 117,
+    "repo": "microsoft/VibeVoice",
+    "stars": 57852,
+    "system": "pypi"
+   },
+   {
+    "package": "face_recognition",
+    "version": "1.3.0",
+    "n_dep_nodes": 5,
+    "repo": "ageitgey/face_recognition",
+    "stars": 56935,
+    "system": "pypi"
+   },
+   {
+    "package": "requests",
+    "version": "2.34.2",
+    "n_dep_nodes": 4,
+    "repo": "psf/requests",
+    "stars": 54868,
+    "system": "pypi"
+   },
+   {
+    "package": "llama_index",
+    "version": "0.14.26",
+    "n_dep_nodes": 70,
+    "repo": "run-llama/llama_index",
+    "stars": 53272,
+    "system": "pypi"
+   },
+   {
+    "package": "pandas",
+    "version": "3.1.2",
+    "n_dep_nodes": 3,
+    "repo": "pandas-dev/pandas",
+    "stars": 50800,
+    "system": "pypi"
+   },
+   {
+    "package": "copyparty",
+    "version": "1.20.29",
+    "n_dep_nodes": 2,
+    "repo": "9001/copyparty",
+    "stars": 47655,
+    "system": "pypi"
+   }
+  ],
+  "go": [
+   {
+    "package": "github.com/avelino/awesome-go",
+    "version": "v0.0.0-20261216231858-ef5c5a3d11a2",
+    "n_direct_req": 6,
+    "repo": "avelino/awesome-go",
+    "stars": 199994,
+    "system": "go"
+   },
+   {
+    "package": "github.com/ollama/ollama",
+    "version": "v0.40.23",
+    "n_direct_req": 34,
+    "repo": "ollama/ollama",
+    "stars": 190429,
+    "system": "go"
+   },
+   {
+    "package": "github.com/fatedier/frp",
+    "version": "v0.72.1",
+    "n_direct_req": 35,
+    "repo": "fatedier/frp",
+    "stars": 111179,
+    "system": "go"
+   },
+   {
+    "package": "github.com/gohugoio/hugo",
+    "version": "v0.172.3",
+    "n_direct_req": 80,
+    "repo": "gohugoio/hugo",
+    "stars": 90753,
+    "system": "go"
+   },
+   {
+    "package": "github.com/gin-gonic/gin",
+    "version": "v1.12.0",
+    "n_direct_req": 15,
+    "repo": "gin-gonic/gin",
+    "stars": 89729,
+    "system": "go"
+   },
+   {
+    "package": "github.com/junegunn/fzf",
+    "version": "v0.76.0",
+    "n_direct_req": 8,
+    "repo": "junegunn/fzf",
+    "stars": 84927,
+    "system": "go"
+   },
+   {
+    "package": "github.com/jesseduffield/lazygit",
+    "version": "v0.68.0",
+    "n_direct_req": 37,
+    "repo": "jesseduffield/lazygit",
+    "stars": 84481,
+    "system": "go"
+   },
+   {
+    "package": "github.com/caddyserver/caddy",
+    "version": "v1.0.5",
+    "n_direct_req": 16,
+    "repo": "caddyserver/caddy",
+    "stars": 80182,
+    "system": "go"
+   },
+   {
+    "package": "github.com/nektos/act",
+    "version": "v0.2.99",
+    "n_direct_req": 37,
+    "repo": "nektos/act",
+    "stars": 72953,
+    "system": "go"
+   },
+   {
+    "package": "github.com/prometheus/prometheus",
+    "version": "v0.317.0",
+    "n_direct_req": 110,
+    "repo": "prometheus/prometheus",
+    "stars": 68402,
+    "system": "go"
+   },
+   {
+    "package": "github.com/traefik/traefik",
+    "version": "v1.7.34",
+    "n_direct_req": 72,
+    "repo": "traefik/traefik",
+    "stars": 65989,
+    "system": "go"
+   },
+   {
+    "package": "github.com/usememos/memos",
+    "version": "v0.31.0",
+    "n_direct_req": 44,
+    "repo": "usememos/memos",
+    "stars": 65137,
+    "system": "go"
+   },
+   {
+    "package": "github.com/rclone/rclone",
+    "version": "v1.76.1",
+    "n_direct_req": 107,
+    "repo": "rclone/rclone",
+    "stars": 61742,
+    "system": "go"
+   },
+   {
+    "package": "github.com/pocketbase/pocketbase",
+    "version": "v0.40.6",
+    "n_direct_req": 20,
+    "repo": "pocketbase/pocketbase",
+    "stars": 61537,
+    "system": "go"
+   },
+   {
+    "package": "github.com/minio/minio",
+    "version": "v0.0.0-20260212201848-7aac2a2c5b7c",
+    "n_direct_req": 95,
+    "repo": "minio/minio",
+    "stars": 61215,
+    "system": "go"
+   },
+   {
+    "package": "github.com/alibaba/open-code-review",
+    "version": "v1.14.14",
+    "n_direct_req": 31,
+    "repo": "alibaba/open-code-review",
+    "stars": 59548,
+    "system": "go"
+   },
+   {
+    "package": "github.com/wagoodman/dive",
+    "version": "v0.13.1",
+    "n_direct_req": 19,
+    "repo": "wagoodman/dive",
+    "stars": 54812,
+    "system": "go"
+   },
+   {
+    "package": "github.com/QuantumNous/new-api",
+    "version": "v0.13.2",
+    "n_direct_req": 55,
+    "repo": "QuantumNous/new-api",
+    "stars": 53651,
+    "system": "go"
+   },
+   {
+    "package": "github.com/jesseduffield/lazydocker",
+    "version": "v0.25.2",
+    "n_direct_req": 26,
+    "repo": "jesseduffield/lazydocker",
+    "stars": 53621,
+    "system": "go"
+   },
+   {
+    "package": "github.com/ethereum/go-ethereum",
+    "version": "v1.17.11",
+    "n_direct_req": 79,
+    "repo": "ethereum/go-ethereum",
+    "stars": 51501,
+    "system": "go"
+   },
+   {
+    "package": "github.com/mudler/LocalAI",
+    "version": "v1.40.1-0.20261217013117-a0a46d5b745b",
+    "n_direct_req": 139,
+    "repo": "mudler/LocalAI",
+    "stars": 50912,
+    "system": "go"
+   },
+   {
+    "package": "github.com/hashicorp/terraform",
+    "version": "v1.17.3",
+    "n_direct_req": 81,
+    "repo": "hashicorp/terraform",
+    "stars": 50499,
+    "system": "go"
+   },
+   {
+    "package": "github.com/yetone/magpie",
+    "version": "v0.1.6649",
+    "n_direct_req": 29,
+    "repo": "yetone/magpie",
+    "stars": 49632,
+    "system": "go"
+   },
+   {
+    "package": "github.com/cli/cli",
+    "version": "v1.14.0",
+    "n_direct_req": 33,
+    "repo": "cli/cli",
+    "stars": 47588,
+    "system": "go"
+   },
+   {
+    "package": "github.com/juanfont/headscale",
+    "version": "v0.29.8",
+    "n_direct_req": 56,
+    "repo": "juanfont/headscale",
+    "stars": 46950,
+    "system": "go"
+   },
+   {
+    "package": "github.com/charmbracelet/bubbletea",
+    "version": "v1.3.11",
+    "n_direct_req": 8,
+    "repo": "charmbracelet/bubbletea",
+    "stars": 46106,
+    "system": "go"
+   },
+   {
+    "package": "github.com/spf13/cobra",
+    "version": "v1.10.2",
+    "n_direct_req": 4,
+    "repo": "spf13/cobra",
+    "stars": 44966,
+    "system": "go"
+   },
+   {
+    "package": "github.com/gofiber/fiber",
+    "version": "v1.14.6",
+    "n_direct_req": 6,
+    "repo": "gofiber/fiber",
+    "stars": 40769,
+    "system": "go"
+   },
+   {
+    "package": "github.com/aquasecurity/trivy",
+    "version": "v0.77.0",
+    "n_direct_req": 126,
+    "repo": "aquasecurity/trivy",
+    "stars": 40576,
+    "system": "go"
+   },
+   {
+    "package": "github.com/photoprism/photoprism",
+    "version": "v0.0.0-20261216205342-720ecdb35c55",
+    "n_direct_req": 78,
+    "repo": "photoprism/photoprism",
+    "stars": 40553,
+    "system": "go"
+   }
+  ]
+ },
+ "selection_stats": {
+  "npm": {
+   "frame": 500,
+   "tried": 146,
+   "kept": 30
+  },
+  "pypi": {
+   "frame": 500,
+   "tried": 150,
+   "kept": 30
+  },
+  "go": {
+   "frame": 500,
+   "tried": 58,
+   "kept": 30
+  }
+ },
+ "depth_note": "deps.dev serves resolved transitive graphs (:dependencies) for npm and pypi but 404s for go, which only has declared requirements (:requirements). So go is direct-dependency only; npm and pypi are compared on both direct and transitive."
+}
