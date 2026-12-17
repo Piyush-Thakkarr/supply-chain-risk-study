@@ -26,6 +26,10 @@ three questions on a real sample before applying.
   projects came out empty; 3 of 10 npm libraries commit no lockfile; the Syft version changed
   the result for 5 of 27; and for Go, Syft recovers indirect dependencies, which raise the median
   weak share from 54.5% to 61.5%.
+- Run through **GUAC** for 27 projects: GUAC v1.1.0 rejects the CycloneDX 1.7 that current Syft
+  writes, but takes 1.5; its vulnerability counts match a direct OSV query for 26 of 27; and its
+  whole-repository view disagrees with deps.dev's published-package view project by project
+  (axios: 36% weak against 79%).
 - Syft and deps.dev each see vulnerable packages the other misses, mostly build tools on Syft's
   side, so "depends on a vulnerable package" needs a defined view.
 - 16% of dependency edges have no Scorecard; all scores are dated 24 August 2026; and the two
@@ -51,7 +55,9 @@ python3 scripts/07_fair_reporting.py                   # the 12 shared weak pack
 python3 scripts/08_syft_vulns.py                       # OSV on what Syft found
 python3 scripts/09_resample_by_criticality.py          # the sample ranked by Criticality Score
 python3 scripts/10_check_stale_picks.py                # which old picks are stand-ins
-python -m unittest discover -s tests                   # 21 offline tests, also run in CI
+SYFT=... GUACGQL=... GUACONE=... bash scripts/11_guac_pipeline.sh   # Syft SBOMs into GUAC
+python3 scripts/12_guac_query.py                       # the GUAC results, checked against OSV
+python -m unittest discover -s tests                   # 22 offline tests, also run in CI
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
@@ -81,6 +87,7 @@ report describes.
 | `data/projects_by_dependents.csv`, `data/dependencies_by_dependents.csv` | the sample ranked by dependents and its 1,461 dependency edges |
 | `data/weak_packages.csv` | release history, maintainers, vulnerabilities and Scorecard detail for the 12 shared weak packages |
 | `data/sample_by_criticality.json`, `data/projects_by_criticality.csv`, `data/dependencies_by_criticality.csv` | the sample ranked by Criticality Score (snapshot 2025-07-25) and its 7,811 dependency edges |
+| `data/guac_by_project.csv` | per project, from GUAC: packages, source links, Scorecards, weak and vulnerable counts, and a direct OSV check |
 | `data/project_scorecards_extra.json` | Scorecard results for projects first seen in the dependents sample |
 | `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
 

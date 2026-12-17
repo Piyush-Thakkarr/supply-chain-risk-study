@@ -50,3 +50,14 @@ class TestOtherSamples(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGuac(unittest.TestCase):
+    def test_guac_results(self):
+        g = rows("guac_by_project.csv")
+        self.assertEqual(len(g), 27)
+        self.assertEqual(sum(1 for r in g if r["guac_vulnerable"] == r["osv_direct_vulnerable"]), 26)
+        total = sum(int(r["guac_packages"]) for r in g)
+        scored = sum(int(r["with_scorecard"]) for r in g)
+        self.assertEqual(total, 11218)
+        self.assertEqual(round(100 * sum(int(r["weak"]) for r in g) / scored), 59)

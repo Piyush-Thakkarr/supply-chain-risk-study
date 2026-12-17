@@ -4,9 +4,10 @@ A one-day miniature of the OpenSSF BEAR mentorship question, run on 2026-12-17.
 
 Data sources: [deps.dev](https://deps.dev) for dependency graphs and OpenSSF Scorecard
 scores, [OSV](https://osv.dev) for known vulnerabilities, the GitHub search API for the
-sample frame. No Scorecard runs and no GUAC instance: both are replaced by deps.dev's
-precomputed scores and resolved graphs, which is the main shortcut here and is stated
-again under Limits.
+sample frame. The main analysis uses deps.dev's precomputed scores and resolved graphs rather
+than running Scorecard itself. For 27 projects the same question is then run through the tool
+chain BEAR describes, Syft SBOMs into GUAC with GUAC's own OSV and deps.dev lookups (see
+"Through GUAC").
 
 ## In short
 
@@ -27,6 +28,10 @@ again under Limits.
   Python projects came out empty; 3 of 10 npm libraries commit no lockfile; and the Syft version
   changed the result for 5 of 27 projects. Syft does recover Go's indirect dependencies, which
   deps.dev cannot.
+- **The Syft to GUAC pipeline works, with two catches.** GUAC v1.1.0 rejects the CycloneDX 1.7
+  that current Syft writes by default, and accepts 1.5. Once in, GUAC's vulnerability counts match
+  a direct OSV query for 26 of 27 projects. Its view of a repository and deps.dev's view of the
+  published package disagree a lot project by project: axios is 36% weak one way and 79% the other.
 - **Scores are not fixed facts.** deps.dev's Scorecard results date from 24 August 2026, and the
   two official sources disagree enough that about one classification in 14 depends on which
   one was asked.
@@ -310,6 +315,46 @@ other way round, deps.dev shows 8 vulnerable dependencies for Semantic-UI, where
 because there is no lockfile. BEAR's "how often do well-scored projects depend on vulnerable
 packages" has two honest answers, one per view, and the pipeline has to choose which it reports.
 
+## Through GUAC
+
+The pipeline BEAR names is Scorecard, Syft SBOMs, GUAC and OSV. `scripts/11_guac_pipeline.sh`
+holds the exact commands: GUAC v1.1.0's `guacgql` server with its in-memory backend, and
+`guacone collect files` on Syft SBOMs of the 27 checkouts from the Syft section, with GUAC's
+own OSV and deps.dev lookups turned on during ingestion. Both GUAC binaries were checked against
+the release's published checksums. `scripts/12_guac_query.py` then asks GUAC's GraphQL API.
+
+**Getting data in.** Syft v1.58.0 writes CycloneDX 1.7 by default, and GUAC v1.1.0 rejected it
+with "no document processor registered for type: UNKNOWN". Asked for CycloneDX 1.5, Syft's output
+ingested, all 27 documents. GUAC logged 63 errors, every one the same bug: it fails to record a
+metrics counter when a deps.dev version lookup fails, so 63 of those lookups returned nothing.
+
+**What GUAC holds.** 11,218 packages across the 27 SBOMs. GUAC linked 87% of them to a source
+repository and 79% to a Scorecard; 59% of the scored ones are below 5.0. It checked 8,307 package
+versions against OSV and found 511 with a known vulnerability. Every Scorecard in it is dated
+24 August 2026: GUAC reads the same deps.dev cache as the main analysis. 84 packages are linked
+to more than one source repository, and GUAC returns those links in no fixed order, so the query
+takes the alphabetically first to keep the result repeatable; taking whichever came back last
+moved some projects by a point or two between runs.
+
+**Checking GUAC.** For every project, the vulnerable packages GUAC reports were compared with a
+direct OSV query on the same SBOM's package URLs. They agree for 26 of 27; prometheus is 58 in
+GUAC against 57 direct.
+
+**Two views of the same project.** GUAC's view covers everything Syft found in the repository,
+build and test tools included. deps.dev's covers what the published package pulls in. For the 19
+projects with at least three scored dependencies in both:
+
+| | GUAC, whole repository | deps.dev, published package |
+|---|---|---|
+| median share of scored dependencies below 5.0 | 52% | 46% |
+| median number of scored dependencies | 92 | 29 |
+| projects where this view is the higher one | 13 | 6 |
+
+The medians are close, but single projects are not: axios is 36% weak in GUAC's view (178
+scored) and 79% in deps.dev's (19 scored), and flask is 37% against 0%. A BEAR pipeline built on
+repository SBOMs will report different projects as risky than one built on published packages,
+so the report has to say which one it measures.
+
 ## Checks on the result
 
 **The two official Scorecard sources disagree.** 400 projects re-pulled from
@@ -402,7 +447,8 @@ holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packa
 `projects_by_dependents.csv`, `dependencies_by_dependents.csv`, `frame_resolved.json` and
 `weak_packages.csv`; `scripts/09` and `10` reproduce the Criticality sample into
 `sample_by_criticality.json`, `projects_by_criticality.csv` and `dependencies_by_criticality.csv`.
-Scorecards first seen in those samples are in `project_scorecards_extra.json`.
+Scorecards first seen in those samples are in `project_scorecards_extra.json`. `scripts/11` and
+`12` reproduce "Through GUAC" into `guac_by_project.csv`; they need Syft, GUAC and git.
 
-`python -m unittest discover -s tests` runs 21 offline tests that check the committed data and
+`python -m unittest discover -s tests` runs 22 offline tests that check the committed data and
 every headline number above; GitHub Actions runs them on each push.
