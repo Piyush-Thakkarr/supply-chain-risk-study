@@ -28,11 +28,14 @@ def profile(sp, proj_of, proj):
         lat = d["dist-tags"]["latest"]
         out.update(latest=lat, releases=len(d["versions"]), last_release=d["time"][lat][:10],
                    maintainers=len(d.get("maintainers", [])))
+        dates = [v[:10] for k, v in d["time"].items() if k not in ("created", "modified")]
     else:
         s, d = get(f"https://pypi.org/pypi/{q(name)}/json")
         lat = d["info"]["version"]
         out.update(latest=lat, releases=sum(1 for f in d["releases"].values() if f),
                    last_release=min(x["upload_time_iso_8601"] for x in d["releases"][lat])[:10], maintainers="")
+        dates = [min(x["upload_time_iso_8601"] for x in f)[:10] for f in d["releases"].values() if f]
+    out["_release_dates"] = sorted(dates)
     out["days_since_release"] = (TODAY - dt.date.fromisoformat(out["last_release"])).days
     pid = proj_of.get((system, name.lower()))
     s, pd = get(f"https://api.deps.dev/v3alpha/projects/{q(pid, safe='')}")
@@ -59,7 +62,8 @@ def main():
     for r, o in zip(res, osv["results"]):
         r["vulns_in_latest"] = len((o or {}).get("vulns") or [])
     with open(os.path.join(DATA, "weak_packages.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(res[0])); w.writeheader(); w.writerows(res)
+        w = csv.DictWriter(f, fieldnames=[k for k in res[0] if not k.startswith("_")], extrasaction="ignore")
+        w.writeheader(); w.writerows(res)
 
     print("=== the 12 shared weak packages ===")
     for r in res:
@@ -77,8 +81,9 @@ def main():
     print(f"  Scorecard result dates: {sorted(sdate)}")
     for r in res:
         d0 = dt.date.fromisoformat(r["scorecard_date"])
-        r["released_90d_before_scorecard"] = 0 <= (d0 - dt.date.fromisoformat(r["last_release"])).days <= 90
-    print("  released in the 90 days before its Scorecard date:",
+        # any release in the window, not only the latest one
+        r["released_90d_before_scorecard"] = any(0 <= (d0 - dt.date.fromisoformat(x)).days <= 90 for x in r["_release_dates"])
+    print("  any release in the 90 days before its Scorecard date:",
           ", ".join(f"{r['package']} (Maintained {r['maintained']})" for r in res if r["released_90d_before_scorecard"]))
 
     print("\n=== does the date gap explain the two sources disagreeing? (same 400 as scripts/03) ===")

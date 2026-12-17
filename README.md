@@ -20,7 +20,8 @@ three questions on a real sample before applying.
   function-bind and hasown.
 - Those packages look neglected on paper but mostly are not: none of the 12 most shared has a
   known vulnerability in its latest release, 7 of the 8 npm ones have one maintainer, and their
-  low scores come from checks a one-person library cannot pass.
+  low scores come mainly from practice checks: 10 of 12 fail Code-Review, which one maintainer
+  cannot pass, and all 12 fail the best-practices badge, pinning and static analysis.
 - Checked against **Syft** for 27 projects: Syft read no `pyproject.toml`, so 4 of 8 Python
   projects came out empty; 3 of 10 npm libraries commit no lockfile; the Syft version changed
   the result for 5 of 27; and for Go, Syft recovers indirect dependencies, which raise the median

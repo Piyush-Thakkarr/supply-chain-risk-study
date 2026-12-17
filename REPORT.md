@@ -19,7 +19,9 @@ again under Limits.
   annotated-types, function-bind and hasown.
 - **Low scores on those packages mostly describe their size, not neglect.** None of the 12 most
   shared ones has a known vulnerability in its latest release, 7 of the 8 npm ones have a single
-  maintainer, and all 12 fail the checks a one-person library structurally cannot pass.
+  maintainer, and their low scores come mainly from practice checks: 10 of 12 fail Code-Review,
+  which a single maintainer cannot pass, and all 12 fail the best-practices badge, dependency
+  pinning and static analysis, which small projects rarely set up.
 - **SBOM-based pipelines miss data in ways that matter.** Syft read no `pyproject.toml`, so 4 of 8
   Python projects came out empty; 3 of 10 npm libraries commit no lockfile; and the Syft version
   changed the result for 5 of 27 projects. Syft does recover Go's indirect dependencies, which
@@ -204,7 +206,7 @@ done".
 
 One trap worth recording: pyyaml shows Maintained 0 and shipped a release two days before this
 study. That is not Scorecard being wrong. All these results are dated 24 August 2026, before that
-release, and the only two packages that did release in the 90 days before that date, hasown and
+release, and the only two packages with any release at all in the 90 days before that date, hasown and
 annotated-types, are exactly the two with a nonzero Maintained score.
 
 ## Checking against Syft
@@ -241,7 +243,7 @@ on source SBOMs would need to read `pyproject.toml` itself, or resolve the packa
 v1.58.0. Root package counts differ for 5: `Chart.js` 16 to 1,909, `webpack` 1,215 to 82,
 `gatsby` 2,727 to 1,666, `flask` 0 to 80 (newer Syft reads `uv.lock`) and `lazygit` 0 to 66
 (its `go.mod` uses the newer `ignore` and `tool` directives; with those
-two lines removed, v1.18.1 finds 61 modules instead of 0). A pipeline has to pin its Syft version and
+three lines removed, v1.18.1 finds 61 modules instead of 0). A pipeline has to pin its Syft version and
 record it next to every result.
 
 ### Go with its indirect dependencies
@@ -251,7 +253,7 @@ deps.dev serves only Go's direct dependencies, which was the biggest limit of th
 
 | | modules | median share scoring below 5.0 |
 |---|---|---|
-| direct only, as in the main analysis | 403 | 54.5% |
+| direct only, these 9 projects, deps.dev's direct list scored at Syft's versions | 403 | 54.5% |
 | direct and indirect, from Syft | 828 | 61.5% |
 
 The tree doubles, and the weak share rises for 7 of the 9 projects. Nine projects cannot settle
@@ -362,7 +364,9 @@ All numbers come from the committed `data/`, pulled on 2026-12-17: `projects.csv
 `dependencies.csv` (10,661 rows), and `project_scorecards.json`, which holds the per-check
 Scorecard breakdown the first table needs and the scores the source-agreement check re-pulls
 against. `sample.json` holds the sample rule and the selection statistics, written before any
-score was fetched. `scripts/03_analyse.py` prints every number above from those files alone, except the Syft section,
+score was fetched. `scripts/02_pull_data.py` prints the coverage table when it pulls the data, and
+`scripts/03_analyse.py` prints the three questions and the checks from those files; its source-agreement
+check re-pulls 400 scores live from `api.securityscorecards.dev`. Not covered by 02 and 03: the Syft section,
 which `scripts/05_syft_check.py` reproduces into `syft_comparison.csv` and `go_indirect.csv`. `syft_versions.csv`
 holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packages Syft found.
 `scripts/06` to `08` reproduce the sample, fair-reporting and vulnerability sections into
