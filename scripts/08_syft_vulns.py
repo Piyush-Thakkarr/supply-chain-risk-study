@@ -46,14 +46,14 @@ def main():
         only = {n for n in vs if n not in dd[repo]}
         ddv = sum(1 for c in dd[repo].values() if c not in ("", "None") and int(c) > 0)
         tot[e, "syft"] += len(vs); tot[e, "only"] += len(only); tot[e, "dd"] += ddv
-        tot[e, "proj_only"] += bool(only); tot[e, "proj_only_dd0"] += bool(only) and ddv == 0
+        tot[e, "proj_only"] += bool(only); tot[e, "proj_dd0_syft_vuln"] += bool(vs) and ddv == 0
         if vs or ddv:
             print(f"{repo[:27]:28}{row['syft_root']:>10}{len(vs):11}{len(only):22}{ddv:21}")
     print()
     for e in ("npm", "pypi", "go"):
         n = sum(1 for r in scanned if r["system"] == e)
         print(f"  {e:5} n={n:2}  vulnerable in Syft view {tot[e,'syft']:3}, absent from deps.dev's list {tot[e,'only']:3};"
-              f" vulnerable in deps.dev view {tot[e,'dd']:2}; projects clean in deps.dev but not in Syft {tot[e,'proj_only_dd0']}")
+              f" vulnerable in deps.dev view {tot[e,'dd']:2}; projects clean in deps.dev but not in Syft {tot[e,'proj_dd0_syft_vuln']}")
 
 
 if __name__ == "__main__":

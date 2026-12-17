@@ -44,7 +44,7 @@ search API) are public and unauthenticated.
 ```
 python3 scripts/01_build_sample.py   # picks 90 projects, writes data/sample.json
 python3 scripts/02_pull_data.py      # dependency graphs, scores, vulnerabilities
-python3 scripts/03_analyse.py        # every number in the report
+python3 scripts/03_analyse.py        # the three questions and the checks on them
 python3 scripts/04_figures.py        # the two figures
 SYFT=/path/to/syft python3 scripts/05_syft_check.py   # the Syft comparison, needs git and Syft
 python3 scripts/06_resample_by_dependents.py           # the sample ranked by dependents

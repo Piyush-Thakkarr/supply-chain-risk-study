@@ -270,7 +270,7 @@ Every package version in those root dependency files, checked against OSV
 | vulnerable packages in the Syft view | 120 | 20 | 30 |
 | of those, absent from deps.dev's list | 78 | 18 | 14 |
 | vulnerable packages in deps.dev's view | 24 | 0 | 17 |
-| projects clean in deps.dev but not in Syft | 2 | 3 | 2 |
+| projects clean in deps.dev but not in Syft | 3 | 3 | 2 |
 
 Each view misses what the other sees. Syft finds vulnerable packages deps.dev never lists, but
 most of the npm and PyPI ones are development and build tools: Chart.js's published package has
