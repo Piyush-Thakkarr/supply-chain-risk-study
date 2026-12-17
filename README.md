@@ -22,6 +22,12 @@ three questions on a real sample before applying.
 - 16% of dependency edges have no Scorecard at all. They are excluded, not counted as good.
 - The two official sources for a Scorecard score disagree by 0.28 on average, so roughly one
   classification in 14 flips depending on which API you asked.
+- Checked against **Syft** SBOMs of the same releases for 27 projects: Syft never read a
+  `pyproject.toml`, so 4 of 8 Python projects came out empty; 3 of 10 npm libraries commit no
+  lockfile, so they came out empty too; and moving from Syft v1.18.1 to v1.58.0 changed the
+  package count for 5 of 27.
+- For Go, Syft recovers the indirect dependencies deps.dev leaves out. The tree doubles and the
+  median weak share rises from 54.5% to 61.5%, worse for 7 of 9 projects.
 
 ![project score against weak dependency share](fig1_parent_vs_weak_deps.png)
 
@@ -35,6 +41,7 @@ python3 scripts/01_build_sample.py   # picks 90 projects, writes data/sample.jso
 python3 scripts/02_pull_data.py      # dependency graphs, scores, vulnerabilities
 python3 scripts/03_analyse.py        # every number in the report
 python3 scripts/04_figures.py        # the two figures
+SYFT=/path/to/syft python3 scripts/05_syft_check.py   # the Syft comparison, needs git and Syft
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
@@ -46,7 +53,8 @@ Re-running step 1 will not reproduce this exact sample: GitHub star counts move,
 publish new default versions. The committed `data/` is the snapshot of 2026-12-17 that the
 report describes.
 
-`scripts/04_figures.py` needs matplotlib. Nothing else needs a third-party package.
+`scripts/04_figures.py` needs matplotlib, and `scripts/05_syft_check.py` needs git and Syft
+(tested with v1.58.0). Nothing else needs a third-party package.
 
 ## Data
 
@@ -55,6 +63,9 @@ report describes.
 | `data/sample.json` | the sample rule, the pull timestamp, the 90 projects, selection hit rates |
 | `data/projects.csv` | 90 rows: repo, ecosystem, package, version, stars, Scorecard score |
 | `data/dependencies.csv` | 10,661 rows, one per dependency edge, with the dependency's repository, score and vulnerability count |
+| `data/syft_comparison.csv` | per project: deps.dev count, Syft count at the root and repo-wide, root files, lockfile |
+| `data/go_indirect.csv` | per Go project: direct and indirect module counts and weak share on each |
+| `data/syft_versions.csv` | root package counts from Syft v1.18.1 and v1.58.0 for the same checkouts |
 | `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
 
 ## Notes on the APIs

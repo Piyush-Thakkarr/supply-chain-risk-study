@@ -1,0 +1,10 @@
+repo,direct,direct_and_indirect,pct_weak_direct,pct_weak_all,scored_direct,scored_all
+fatedier/frp,35,64,46.2,52.1,26,48
+gohugoio/hugo,80,179,79.4,49.3,63,148
+gin-gonic/gin,15,35,53.8,65.4,13,26
+junegunn/fzf,8,11,80.0,87.5,5,8
+jesseduffield/lazygit,37,66,79.3,82.4,29,51
+caddyserver/caddy,16,19,54.5,61.5,11,13
+nektos/act,37,99,37.5,47.7,32,86
+prometheus/prometheus,110,253,30.6,30.8,98,227
+traefik/traefik,65,102,71.9,61.8,57,89

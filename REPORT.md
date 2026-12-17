@@ -120,6 +120,56 @@ Yes. A small set of low-scoring utility packages sits under a sixth or more of a
 otherwise unrelated projects. These are the shared weak points BEAR asks about, and they
 are almost all tiny single-purpose libraries rather than large projects.
 
+## Checking against Syft
+
+BEAR's pipeline builds dependency lists from Syft SBOMs, not deps.dev. So for 10 projects per
+ecosystem, leaving out the 12 thin or mirror packages named under Limits, each repository was
+cloned at the tag of the exact release sampled above and scanned with Syft. 27 of 30 had a
+matching tag; `nvbn/thefuck`, `localstack/localstack` and `avelino/awesome-go` did not.
+
+Syft scans the whole repository, docs sites and example folders included, which is not what a
+user installs. `axios` shows 207 npm packages across the repo but 25 in its root lockfile. So
+the comparison counts only packages found in dependency files at the repository root.
+
+| ecosystem | projects | Syft finds nothing at the root | median share of deps.dev's list Syft also finds | root lockfile |
+|---|---|---|---|---|
+| npm | 10 | 3 | 70% | 7 of 10 |
+| PyPI | 8 | 4 | 0% | 2 of 8 |
+| Go | 9 | 0 | 100% | `go.mod` pins every version |
+
+Three things come out of this, and each is an answer to BEAR's question on missing data.
+
+**npm libraries often commit no lockfile, and then a source SBOM is empty.** `express`, `pm2`
+and `Semantic-UI` declare 28, 24 and 33 dependencies in `package.json` but commit no lockfile
+anywhere in the repository, and Syft records none of them.
+
+**Syft does not read modern Python dependency declarations.** `django`, `scikit-learn`,
+`scrapy` and `PaddleOCR` all list their runtime dependencies under `[project] dependencies`
+in `pyproject.toml`, 26 of them for scrapy. Syft v1.58.0 produced no entry at all from a
+`pyproject.toml` in any of the four, with its default settings or with
+`SYFT_PYTHON_GUESS_UNPINNED_REQUIREMENTS` turned on. A Python pipeline built
+on source SBOMs would need to read `pyproject.toml` itself, or resolve the package from PyPI.
+
+**The Syft version changes the answer.** The same 27 checkouts were scanned with v1.18.1 and
+v1.58.0. Root package counts differ for 5: `Chart.js` 16 to 1,909, `webpack` 1,215 to 82,
+`gatsby` 2,727 to 1,666, `flask` 0 to 80 (newer Syft reads `uv.lock`) and `lazygit` 0 to 66
+(older Syft cannot read a `go.mod` declaring Go 1.27). A pipeline has to pin its Syft version and
+record it next to every result.
+
+### Go with its indirect dependencies
+
+deps.dev serves only Go's direct dependencies, which was the biggest limit of the main analysis.
+`go.mod` lists indirect ones too, so Syft recovers them, and the Go numbers can be redone.
+
+| | modules | median share scoring below 5.0 |
+|---|---|---|
+| direct only, as in the main analysis | 403 | 54.5% |
+| direct and indirect, from Syft | 828 | 61.5% |
+
+The tree doubles, and the weak share rises for 7 of the 9 projects. Nine projects cannot settle
+it, but the direction is one way: direct-only most likely understated Go's inherited risk. 16% of
+the full module list has no Scorecard, close to the 16% of the main analysis.
+
 ## Checks on the result
 
 **The two official Scorecard sources disagree.** 60 projects re-pulled from
@@ -154,8 +204,12 @@ the same repository and inheriting the parent's own score. Removing them moves r
 - One day, 90 projects, one snapshot. Nothing here is a finished study.
 - **deps.dev serves no resolved dependency graphs for Go.** `:dependencies` returns 404 for
   every Go module; only declared `go.mod` requirements are available. Go is therefore
-  direct-only throughout, while npm and PyPI are full transitive graphs. Mixing the two
-  without saying so would compare different things.
+  direct-only in the main analysis, while npm and PyPI are full transitive graphs. The Syft
+  check above recovers the indirect modules for 9 Go projects and shows the weak share rising.
+- **Go's major-version paths fool the sample rule too.** Go publishes a v2 or later under a new
+  module path, such as `github.com/caddyserver/caddy/v2`. The rule asked for the module at the
+  bare repository path, so it took `caddy v1.0.5` and `traefik v1.7.34`, both several years old,
+  rather than the releases people run.
 - 16% of dependency edges have no Scorecard and are excluded rather than imputed.
 - Scores come from deps.dev's cache, not from running Scorecard, and as shown above that
   cache disagrees with the other official source by 0.28 on average.
@@ -181,4 +235,6 @@ All numbers come from the committed `data/`, pulled on 2026-12-17: `projects.csv
 `dependencies.csv` (10,661 rows), and `project_scorecards.json`, which holds the per-check
 Scorecard breakdown the first table needs and the scores the source-agreement check re-pulls
 against. `sample.json` holds the sample rule and the selection statistics, written before any
-score was fetched. `scripts/03_analyse.py` prints every number above from those files alone.
+score was fetched. `scripts/03_analyse.py` prints every number above from those files alone, except the Syft section,
+which `scripts/05_syft_check.py` reproduces into `syft_comparison.csv` and `go_indirect.csv`. `syft_versions.csv`
+holds the v1.18.1 against v1.58.0 counts.
