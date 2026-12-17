@@ -1,8 +1,9 @@
 """BEAR's Sampling question: does ranking by dependents instead of stars change the answer?
 
-OpenSSF Criticality Score was the suggested route, but its published snapshots could not be
-read (the newest, 2025.07.25, answers 403 to every download), so this ranks by the strongest
-input to it that deps.dev serves openly: how many packages depend on a package. deps.dev has
+OpenSSF Criticality Score was the suggested route. Its Google Cloud hosting ended on 2026-08-29
+(ossf/criticality_score#833) and the old bucket answers 403; the last snapshot, 2025-07-25, now
+lives in that repository's data/ directory, found after this was written. This ranks by the
+strongest input to it that deps.dev serves openly: how many packages depend on a package. deps.dev has
 no dependents counts for Go, so this covers npm and PyPI only.
 
 Frame: the same 500 most-starred repos per language as the star sample, kept if they publish a

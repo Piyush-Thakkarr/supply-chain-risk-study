@@ -144,9 +144,11 @@ are almost all tiny single-purpose libraries rather than large projects.
 ## Does the sample change the answer?
 
 BEAR's first open question is how to choose a fair sample, and whether OpenSSF Criticality Score
-could help. Its published snapshots turned out not to be readable: the bucket lists them, the
-newest is dated 2025.07.25, and every download of it answers 403. Reaching it needs BigQuery with a
-Google Cloud account, or running the tool with a GitHub token.
+could help. Its Google Cloud hosting was turned down on 29 August 2026
+(`ossf/criticality_score#833`): the old bucket still lists snapshots but every download answers
+403. The last snapshot, dated 2025-07-25 and made by the last successful run, now sits in the
+`data/` directory of the `ossf/criticality_score` repository. I found that only after this
+check, so the resample below uses the score's strongest input instead.
 
 The strongest input to Criticality Score is how many other packages depend on a project, and
 deps.dev serves that openly for npm and PyPI, though not for Go. So the same 500-repository frame
@@ -324,8 +326,9 @@ the same repository and inheriting the parent's own score. Removing them moves r
   months before the pull. Anything that changed since, a release or a fixed check, is not seen.
 - The dependents sample covers npm and PyPI only, because deps.dev serves no dependents counts
   for Go, and it ranks within the same star-limited frame rather than across every package.
-- OpenSSF Criticality Score could not be used: its newest public snapshot is dated 2025.07.25 and
-  refuses downloads.
+- OpenSSF Criticality Score was not used for the sample. Its hosting ended on 29 August 2026 and
+  its last snapshot, from July 2025, moved to the `ossf/criticality_score` repository, which I found
+  after this pass. A next step is to redo the resample with it.
 - **deps.dev serves no resolved dependency graphs for Go.** `:dependencies` returns 404 for
   every Go module; only declared `go.mod` requirements are available. Go is therefore
   direct-only in the main analysis, while npm and PyPI are full transitive graphs. The Syft

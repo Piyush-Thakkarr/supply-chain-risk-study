@@ -29,8 +29,9 @@ three questions on a real sample before applying.
   side, so "depends on a vulnerable package" needs a defined view.
 - 16% of dependency edges have no Scorecard; all scores are dated 24 August 2026; and the two
   official score sources disagree enough to flip about one classification in 14.
-- OpenSSF Criticality Score, suggested for sampling, could not be read: its newest public
-  snapshot is from July 2025 and refuses downloads.
+- OpenSSF Criticality Score, suggested for sampling, was not used: its Google Cloud hosting ended
+  on 29 August 2026 and its last snapshot, from July 2025, moved into the `ossf/criticality_score`
+  repository, which I found after this pass.
 
 ![project score against weak dependency share](fig1_parent_vs_weak_deps.png)
 
