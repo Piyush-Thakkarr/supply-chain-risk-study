@@ -16,8 +16,9 @@ three questions on a real sample before applying.
   are depends on the sample: 11% to 33% weak, against 33% to 37% by stars.
 - Better-scoring projects carry fewer weak dependencies in every sample: r = -0.46 by stars,
   -0.43 by Criticality Score, -0.64 by dependents (npm and PyPI).
-- The same small weak packages turn up under both samples: pyyaml, h11, mdurl, annotated-types,
-  function-bind and hasown.
+- The same small weak packages turn up in the star and dependents samples: pyyaml, h11, mdurl,
+  annotated-types, function-bind and hasown. In the Criticality sample only function-bind and hasown
+  stay near the top, and Go's go-spew and npm's debug lead.
 - Those packages look neglected on paper but mostly are not: none of the 12 most shared has a
   known vulnerability in its latest release, 7 of the 8 npm ones have one maintainer, and their
   low scores come mainly from practice checks: 10 of 12 fail Code-Review, which one maintainer
@@ -57,7 +58,7 @@ python3 scripts/09_resample_by_criticality.py          # the sample ranked by Cr
 python3 scripts/10_check_stale_picks.py                # which old picks are stand-ins
 SYFT=... GUACGQL=... GUACONE=... bash scripts/11_guac_pipeline.sh   # Syft SBOMs into GUAC
 python3 scripts/12_guac_query.py                       # the GUAC results, checked against OSV
-python -m unittest discover -s tests                   # 27 offline tests, also run in CI
+python -m unittest discover -s tests                   # 29 offline tests, also run in CI
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
@@ -69,8 +70,9 @@ Re-running step 1 will not reproduce this exact sample: GitHub star counts move,
 publish new default versions. The committed `data/` is the snapshot of 2026-12-17 that the
 report describes.
 
-`scripts/04_figures.py` needs matplotlib, and `scripts/05_syft_check.py` needs git and Syft
-(tested with v1.58.0). Nothing else needs a third-party package.
+`scripts/04_figures.py` needs matplotlib; `scripts/05_syft_check.py` and `09` need git;
+`05` and `11` need Syft (tested with v1.58.0); `11` and `12` need GUAC's `guacgql` and `guacone`
+(tested with v1.1.0). Nothing else needs a third-party package.
 
 ## Data
 
@@ -88,8 +90,8 @@ report describes.
 | `data/weak_packages.csv` | release history, maintainers, vulnerabilities and Scorecard detail for the 12 shared weak packages |
 | `data/sample_by_criticality.json`, `data/projects_by_criticality.csv`, `data/dependencies_by_criticality.csv` | the sample ranked by Criticality Score (snapshot 2025-07-25) and its 7,811 dependency edges |
 | `data/guac_by_project.csv` | per project, from GUAC: packages, source links, Scorecards, weak and vulnerable counts, and a direct OSV check |
-| `data/project_scorecards_extra.json` | Scorecard results for projects first seen in the dependents sample |
-| `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
+| `data/project_scorecards_extra.json` | Scorecard results for the 1,548 projects first seen in the dependents and Criticality samples |
+| `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for the 3,345 projects the star sample touches, parents and dependencies |
 
 ## Notes on the APIs
 

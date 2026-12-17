@@ -155,3 +155,28 @@ class TestSharedWeakInCriticalitySample(unittest.TestCase):
                                          "github.com/davecgh/go-spew", "debug")}
         self.assertEqual(got, {"function-bind": 9, "hasown": 9, "pyyaml": 6, "h11": 4, "mdurl": 3,
                                "annotated-types": 3, "github.com/davecgh/go-spew": 12, "debug": 11})
+
+
+class TestSyftVersions(unittest.TestCase):
+    def test_counts_that_changed(self):
+        with open(os.path.join(DATA, "syft_versions.csv"), newline="") as f:
+            rows = list(csv.DictReader(f))
+        changed = {r["repo"]: (int(r["syft_1_18_1_root"]), int(r["syft_1_58_0_root"]))
+                   for r in rows if r["syft_1_18_1_root"] != r["syft_1_58_0_root"]}
+        self.assertEqual(changed, {"chartjs/Chart.js": (16, 1909), "webpack/webpack": (1215, 82),
+                                   "gatsbyjs/gatsby": (2727, 1666), "pallets/flask": (0, 80),
+                                   "jesseduffield/lazygit": (0, 66)})
+
+
+class TestQuestionOneFullTable(unittest.TestCase):
+    def test_all_ten_rows(self):
+        rows, parents, proj = analyse.load()
+        fails = collections.defaultdict(collections.Counter)
+        for p in parents:
+            for name, v in ((proj.get("github.com/" + p["repo"]) or {}).get("checks") or {}).items():
+                if v is not None and v < 5:
+                    fails[name][p["system"]] += 1
+        want = {"CII-Best-Practices": [26, 15, 21], "Signed-Releases": [26, 13, 21], "Branch-Protection": [22, 13, 19],
+                "Fuzzing": [25, 8, 16], "Pinned-Dependencies": [21, 11, 15], "Token-Permissions": [18, 10, 19],
+                "SAST": [18, 10, 16], "Packaging": [22, 7, 12], "Code-Review": [15, 5, 10], "Security-Policy": [12, 5, 7]}
+        self.assertEqual({k: [fails[k][e] for e in ("npm", "pypi", "go")] for k in want}, want)

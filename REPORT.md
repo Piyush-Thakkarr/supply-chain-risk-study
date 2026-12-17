@@ -210,8 +210,8 @@ the result with and without all 15.
 | projects scoring 7.0 and above, npm and PyPI | 33% (n=9) | 11% (n=12) | 29% (n=20) | 25% (n=19) |
 | r, project score against weak share, all three | -0.46 | | -0.43 | -0.42 |
 
-Both ways of ranking by importance agree that stars made the median look worse than it is, by 16
-to 30 points. They disagree on how clean the best projects are: 11% by dependents, 25% to 33% by
+Both ways of ranking by importance agree that stars made the median look worse than it is, by 13
+to 30 points depending on the ecosystem and the sample. They disagree on how clean the best projects are: 11% by dependents, 25% to 33% by
 Criticality Score. So the safe statement is about the median; the top band depends on how the
 sample is drawn, which is itself an answer to BEAR's sampling question.
 
@@ -455,7 +455,7 @@ holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packa
 Scorecards first seen in those samples are in `project_scorecards_extra.json`. `scripts/11` and
 `12` reproduce "Through GUAC" into `guac_by_project.csv`; they need Syft, GUAC and git.
 
-`python -m unittest discover -s tests` runs 27 offline tests that check the committed data and
-every number above that can be computed from it. The checks that ask a live service, the source
+`python -m unittest discover -s tests` runs 29 offline tests that check the committed data and
+the main numbers of each section above that can be computed from it. The checks that ask a live service, the source
 agreement against `api.securityscorecards.dev`, the OSV counts and the GUAC run, are not tested.
 GitHub Actions runs the tests on each push.
