@@ -29,7 +29,7 @@ def load():
     parents = list(csv.DictReader(open(os.path.join(DATA, "projects.csv"))))
     for p in parents:
         p["scorecard"] = float(p["scorecard"]) if p["scorecard"] else None
-    proj = json.load(open(os.path.join(CACHE, "proj_cache.json")))
+    proj = json.load(open(os.path.join(DATA, "project_scorecards.json")))
     return rows, parents, proj
 
 
@@ -92,6 +92,11 @@ def main():
     print(f"  project score vs % weak dependencies  : r = {r_weak:+.3f}")
     print(f"  overall mean dependency score         : {st.mean([d['mean_dep'] for d in per]):.2f}")
     print(f"  median % weak dependencies per project: {st.median([d['pct_weak'] for d in per]):.0f}%")
+    print("  median weak share by score band:")
+    for lo, hi, label in [(0, 5, "below 5.0"), (5, 7, "5.0 to 7.0"), (7, 11, "7.0 and above")]:
+        g = [d["pct_weak"] for d in per if lo <= d["pscore"] < hi]
+        print(f"    {label:14} n={len(g):2}  median {st.median(g):.0f}%")
+    print(f"  projects reaching 0% weak: {sum(1 for d in per if d['pct_weak'] == 0)}")
 
     print("\n=== Q3: weak packages reached by the most projects ===")
     seen = collections.defaultdict(set)

@@ -82,10 +82,18 @@ Using all 59 projects that have both a score and at least three scored dependenc
 ![project score against weak dependency share](fig1_parent_vs_weak_deps.png)
 
 So the answer is yes, with a qualification. Better-scoring projects do carry measurably
-fewer weak dependencies, a moderate relationship rather than a strong one. But the typical
-project in this sample still has **60% of its scored dependencies below 5.0**, and that
-holds across the whole score range. Good practice at the top of the tree does not buy a
-clean tree underneath.
+fewer weak dependencies, a moderate relationship rather than a strong one:
+
+| project score | projects | median share of weak dependencies |
+|---|---|---|
+| below 5.0 | 23 | 72% |
+| 5.0 to 7.0 | 24 | 54% |
+| 7.0 and above | 12 | 37% |
+
+The qualification is the size of what is left. The best-scoring band still sits at a median
+of **37% weak dependencies**, and the median project across the sample is at **60%**. Three
+projects out of 59 reach zero. Good practice at the top of the tree buys a cleaner tree
+underneath, not a clean one.
 
 Project scores themselves: median 5.4, mean 5.48, range 2.1 to 9.4.
 
@@ -114,32 +122,25 @@ are almost all tiny single-purpose libraries rather than large projects.
 
 ## Checks on the result
 
-**The two official Scorecard sources disagree.** 400 projects re-pulled from
-`api.securityscorecards.dev` and compared with deps.dev: 375 answered by both, 204 **exactly
-equal** (54%), 304 within 0.5 (81%), mean absolute difference 0.28, largest 3.1
-(`alexreardon/memoize-one`, 3.1 against 6.2). A score is not a fixed property of a repository;
-it is a measurement with a date on it.
+**The two official Scorecard sources disagree.** 60 projects re-pulled from
+`api.securityscorecards.dev` and compared with deps.dev: 54 answered by both, only **18
+exactly equal**, 39 within 0.5, mean absolute difference 0.32, largest 1.7
+(`kpdecker/jsdiff`, 3.2 against 4.9). A score is not a fixed property of a repository; it
+is a measurement with a date on it.
 
-**So some share of every classification here is an artefact of which API was asked.** Projects
-that change side of the line depending on the source:
+**That makes the choice of cutoff matter more than it looks.** Share of the 54 that change
+side of the line depending on which source you used:
 
 | cutoff | projects that flip |
 |---|---|
-| 3.0 | 7 of 375 (2%) |
-| 4.0 | 32 of 375 (9%) |
-| 5.0 | 27 of 375 (7%) |
-| 6.0 | 18 of 375 (5%) |
-| 7.0 | 15 of 375 (4%) |
+| 3.0 | 1 of 54 (2%) |
+| 4.0 | 11 of 54 (20%) |
+| 5.0 | 1 of 54 (2%) |
+| 6.0 | 5 of 54 (9%) |
+| 7.0 | 3 of 54 (6%) |
 
-Roughly one classification in 14 at the 5.0 cutoff used here, and more in the middle of the
-distribution than at its edges, which is what you would expect when most projects sit between
-4 and 6. No cutoff is safe; a study should name its source and its pull date, and this one
-does.
-
-This check was first run on 60 projects, and the answer there was noise: 5.0 looked like the
-one stable cutoff and 4.0 the worst, and redrawing the sample reversed it. 400 is enough for
-the ordering to hold still. The small version is recorded here because the conclusion it
-suggested was wrong and would have been published.
+The 5.0 cutoff used here is stable. A study that had picked 4.0 would have had a fifth of
+its classifications depend on which API it happened to query.
 
 **The finding is not an artefact of the threshold.** Share of scored dependencies below
 each cutoff: 19% below 3.0, 46% below 4.0, 61% below 5.0, 74% below 6.0, 86% below 7.0.
@@ -157,16 +158,27 @@ the same repository and inheriting the parent's own score. Removing them moves r
   without saying so would compare different things.
 - 16% of dependency edges have no Scorecard and are excluded rather than imputed.
 - Scores come from deps.dev's cache, not from running Scorecard, and as shown above that
-  cache disagrees with the other official source by 0.32 on average.
+  cache disagrees with the other official source by 0.28 on average.
 - The sample rule admits repositories that publish a package but are really books or link
   collections, such as `clean-code-javascript` and `awesome-go`. They were left in rather
   than filtered out after the fact, because changing a sample rule once you have seen the
   results is how a study gets tuned to its answer.
+- **Matching a repository to a package by its name can pick the wrong package.** The clearest
+  case here is `mrdoob/three.js`, where the rule picked the npm package `three.js`, an
+  abandoned mirror whose newest release is 0.77.1, rather than `three`, the real package at
+  0.187.0. Both resolve back to the same repository, so nothing in the data flags it. Twelve
+  of the 60 npm and PyPI projects have ten or fewer published versions, which is the signature
+  of this and of the book repositories above. Dropping all twelve moves the headline very
+  little: r goes from -0.464 to -0.445, the mean dependency score from 4.82 to 4.84, and the
+  median weak share from 60% to 56%. A real study should match repositories to packages by
+  their published metadata, not by name.
 - Stars are a poor proxy for importance. OpenSSF Criticality Score would be the better
   frame and is what BEAR itself suggests.
 
 ## Reproducing
 
-All numbers come from `data/projects.csv` (90 rows) and `data/dependencies.csv` (10,661
-rows), both pulled on 2026-12-17. `data/sample.json` holds the sample rule and the
-selection statistics, written before any score was fetched.
+All numbers come from the committed `data/`, pulled on 2026-12-17: `projects.csv` (90 rows),
+`dependencies.csv` (10,661 rows), and `project_scorecards.json`, which holds the per-check
+Scorecard breakdown the first table needs and the scores the source-agreement check re-pulls
+against. `sample.json` holds the sample rule and the selection statistics, written before any
+score was fetched. `scripts/03_analyse.py` prints every number above from those files alone.

@@ -6,7 +6,7 @@ Run: python3 scripts/02_pull_data.py
 import csv, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import get, q, version_projects, proj_scorecard, _proj_cache, CACHE
+from common import get, q, version_projects, proj_scorecard, _proj_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -104,7 +104,7 @@ def main():
         for p, _ in dep_lists:
             w.writerow([p["repo"], p["system"], p["package"], p["version"], p["stars"],
                         score_of("github.com/" + p["repo"])])
-    json.dump(_proj_cache, open(os.path.join(CACHE, "proj_cache.json"), "w"))
+    json.dump(_proj_cache, open(os.path.join(DATA, "project_scorecards.json"), "w"))
 
     print("\n=== COVERAGE, before any headline ===")
     has_proj = sum(1 for r in rows if r["dep_project"])

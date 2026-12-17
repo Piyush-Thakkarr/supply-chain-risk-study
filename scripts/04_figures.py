@@ -48,19 +48,29 @@ def main():
     r_weak = pearson([p["ps"] for p in per], [p["pct_weak"] for p in per])
 
     # Figure 1: project score against the share of its dependencies scoring below 5.
-    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    med_all = st.median([p["pct_weak"] for p in per])
+    bands = [(lo, hi, st.median([p["pct_weak"] for p in per if lo <= p["ps"] < hi]),
+              len([p for p in per if lo <= p["ps"] < hi])) for lo, hi in ((0, 5), (5, 7), (7, 11))]
+    fig, ax = plt.subplots(figsize=(7.2, 3.7))
+    for lo, hi, m, n in bands:
+        x0, x1 = lo + 0.06, min(hi, 9.6) - 0.06
+        ax.plot([x0, x1], [m, m], color="#4A4A4A", lw=2.2, solid_capstyle="butt", zorder=2)
+        ax.text((x0 + x1) / 2, 113, f"median {m:.0f}%  (n={n})", fontsize=7,
+                color="#4A4A4A", ha="center", va="center")
     for s, m in (("npm", "o"), ("pypi", "s"), ("go", "^")):
         pts = [p for p in per if p["sys"] == s]
         ax.scatter([p["ps"] for p in pts], [p["pct_weak"] for p in pts], s=34, marker=m,
                    facecolor=COL[s], edgecolor="white", linewidth=.6, alpha=.9,
                    label=f"{s} (n={len(pts)})", zorder=3)
-    ax.axvline(7.0, color="#9A9A9A", lw=.8, ls="--", zorder=1)
-    ax.text(7.05, 101, "project score 7.0", fontsize=7, color="#6B6B6B", va="top")
+    for b in (5, 7):
+        ax.axvline(b, color="#C8C8C8", lw=.7, ls="--", zorder=1)
     ax.set_xlabel("OpenSSF Scorecard score of the project")
     ax.set_ylabel("dependencies scoring below 5.0 (%)")
-    ax.set_title("Better-scoring projects carry fewer weak dependencies, but never few "
+    ax.set_title("Weak dependencies fall as a project's score rises,\n"
+                 f"but the median project is still {med_all:.0f}% weak "
                  f"(r = {r_weak:+.2f}, n = {len(per)})")
-    ax.margins(0.05); ax.set_ylim(-3, 108); ax.legend(loc="lower left", fontsize=7)
+    ax.margins(0.05); ax.set_ylim(-4, 122); ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.legend(loc="lower left", fontsize=7)
     fig.savefig(os.path.join(ROOT, "fig1_parent_vs_weak_deps.png"))
     plt.close(fig)
 

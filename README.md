@@ -12,8 +12,9 @@ three questions on a real sample before applying.
 
 - Higher-scoring projects do carry better dependencies, but only moderately: r = -0.46 between
   a project's Scorecard score and the share of its dependencies scoring below 5.0.
-- That is not much comfort. The median project has **60% of its scored dependencies below 5.0**,
-  at every point on the score range.
+- That is not much comfort. Median weak share falls from 72% for projects scoring below 5.0,
+  to 54% in the middle, to **37% for projects scoring 7.0 and above**. Better, but not clean,
+  and the median project across the sample is still at 60%.
 - A handful of tiny utility packages, all scoring under 5, are reached by a sixth or more of a
   sample of 90 unrelated projects.
 - The most-failed Scorecard checks are the two projects have to opt into, so a plain ranking of
@@ -37,7 +38,9 @@ python3 scripts/04_figures.py        # the two figures
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
-rule cannot be tuned once the results are visible. Steps 2 to 4 need only `data/`.
+rule cannot be tuned once the results are visible. Steps 3 and 4 run on the committed `data/`
+alone, with one exception: the source-agreement check at the end of step 3 re-pulls 400 scores
+from `api.securityscorecards.dev`, which takes a few seconds.
 
 Re-running step 1 will not reproduce this exact sample: GitHub star counts move, and packages
 publish new default versions. The committed `data/` is the snapshot of 2026-12-17 that the
@@ -52,14 +55,21 @@ report describes.
 | `data/sample.json` | the sample rule, the pull timestamp, the 90 projects, selection hit rates |
 | `data/projects.csv` | 90 rows: repo, ecosystem, package, version, stars, Scorecard score |
 | `data/dependencies.csv` | 10,661 rows, one per dependency edge, with the dependency's repository, score and vulnerability count |
+| `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
 
 ## Notes on the APIs
 
 Three things cost time here and are not in the documentation, so they are written down:
 
 - **deps.dev version lists are not in release order.** Taking `versions[-1]` gives Go
-  pseudo-versions and, quietly, `three.js 0.77.1` instead of the current release. The current
-  one is flagged `isDefault`.
+  pseudo-versions and, quietly, the wrong npm release: for `three` it returns 0.99.0 when the
+  current release is 0.187.0. The current one is flagged `isDefault`.
+- **Matching a repo to a package by name picks mirrors and placeholders.** This sample contains
+  the npm package `three.js`, an abandoned mirror stuck at 0.77.1, rather than `three`, the real
+  three.js package. Both resolve back to `mrdoob/three.js`, so nothing in the data flags it.
+  Twelve of the 60 npm and PyPI projects here have ten or fewer published versions, which is
+  the tell. Dropping all twelve barely moves the result, and the report shows by how much, but
+  a real study should match on published metadata instead.
 - **deps.dev has no resolved dependency graphs for Go.** `:dependencies` returns 404 for every
   Go module on both `v3` and `v3alpha`. Only `:requirements`, the declared `go.mod` direct
   dependencies, is available. So Go is direct-only in this study and npm and PyPI are compared
