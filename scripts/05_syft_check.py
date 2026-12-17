@@ -125,6 +125,11 @@ def main():
                     "root_files": " ".join(sorted(rootf))})
     with open(os.path.join(DATA, "syft_comparison.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
+    with open(os.path.join(DATA, "syft_root_packages.csv"), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["repo", "system", "name", "version"])
+        for r in out:
+            for n, v in sorted(rootp_by[r["repo"]].items()):
+                w.writerow([r["repo"], r["system"], n, v])
 
     print("\n=== Syft at the repo root vs deps.dev, by ecosystem ===")
     for eco in ("npm", "pypi", "go"):

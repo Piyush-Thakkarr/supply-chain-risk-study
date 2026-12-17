@@ -10,24 +10,27 @@ three questions on a real sample before applying.
 
 ## What it found
 
-- Higher-scoring projects do carry better dependencies, but only moderately: r = -0.46 between
-  a project's Scorecard score and the share of its dependencies scoring below 5.0.
-- That is not much comfort. Median weak share falls from 72% for projects scoring below 5.0,
-  to 54% in the middle, to **37% for projects scoring 7.0 and above**. Better, but not clean,
-  and the median project across the sample is still at 60%.
-- Twelve tiny utility packages, all scoring under 5, are each reached by between 13 and 16 of
-  a sample of 90 unrelated projects.
-- The most-failed Scorecard checks are the two projects have to opt into, so a plain ranking of
-  "most failed checks" mostly measures participation.
-- 16% of dependency edges have no Scorecard at all. They are excluded, not counted as good.
-- The two official sources for a Scorecard score disagree by 0.28 on average, so roughly one
-  classification in 14 flips depending on which API you asked.
-- Checked against **Syft** SBOMs of the same releases for 27 projects: Syft never read a
-  `pyproject.toml`, so 4 of 8 Python projects came out empty; 3 of 10 npm libraries commit no
-  lockfile, so they came out empty too; and moving from Syft v1.18.1 to v1.58.0 changed the
-  package count for 5 of 27.
-- For Go, Syft recovers the indirect dependencies deps.dev leaves out. The tree doubles and the
-  median weak share rises from 54.5% to 61.5%, worse for 7 of 9 projects.
+- **Projects people actually depend on have much cleaner trees.** Ranked by number of dependents
+  instead of stars, npm and PyPI projects scoring 7.0 or above have a median of **11%** weak
+  dependencies, and the median project 40%. The star-ranked sample, half of which have fewer
+  than 100 dependents, had shown 63%.
+- Better-scoring projects carry fewer weak dependencies in both samples: r = -0.46 on the star
+  sample of 90, r = -0.64 on the dependents sample of npm and PyPI.
+- The same small weak packages turn up under both samples: pyyaml, h11, mdurl, annotated-types,
+  function-bind and hasown.
+- Those packages look neglected on paper but mostly are not: none of the 12 most shared has a
+  known vulnerability in its latest release, 7 of the 8 npm ones have one maintainer, and their
+  low scores come from checks a one-person library cannot pass.
+- Checked against **Syft** for 27 projects: Syft read no `pyproject.toml`, so 4 of 8 Python
+  projects came out empty; 3 of 10 npm libraries commit no lockfile; the Syft version changed
+  the result for 5 of 27; and for Go, Syft recovers indirect dependencies, which raise the median
+  weak share from 54.5% to 61.5%.
+- Syft and deps.dev each see vulnerable packages the other misses, mostly build tools on Syft's
+  side, so "depends on a vulnerable package" needs a defined view.
+- 16% of dependency edges have no Scorecard; all scores are dated 24 August 2026; and the two
+  official score sources disagree enough to flip about one classification in 14.
+- OpenSSF Criticality Score, suggested for sampling, could not be read: its newest public
+  snapshot is from July 2025 and refuses downloads.
 
 ![project score against weak dependency share](fig1_parent_vs_weak_deps.png)
 
@@ -42,6 +45,9 @@ python3 scripts/02_pull_data.py      # dependency graphs, scores, vulnerabilitie
 python3 scripts/03_analyse.py        # every number in the report
 python3 scripts/04_figures.py        # the two figures
 SYFT=/path/to/syft python3 scripts/05_syft_check.py   # the Syft comparison, needs git and Syft
+python3 scripts/06_resample_by_dependents.py           # the sample ranked by dependents
+python3 scripts/07_fair_reporting.py                   # the 12 shared weak packages, score dates
+python3 scripts/08_syft_vulns.py                       # OSV on what Syft found
 ```
 
 Step 1 writes the sample rule to `data/sample.json` before a single score is fetched, so the
@@ -66,6 +72,11 @@ report describes.
 | `data/syft_comparison.csv` | per project: deps.dev count, Syft count at the root and repo-wide, root files, lockfile |
 | `data/go_indirect.csv` | per Go project: direct and indirect module counts and weak share on each |
 | `data/syft_versions.csv` | root package counts from Syft v1.18.1 and v1.58.0 for the same checkouts |
+| `data/syft_root_packages.csv` | every package Syft found in each repository's root dependency files |
+| `data/frame.json`, `data/frame_resolved.json` | the 500-repo star frame per language, and which repos resolve to a package, with dependents counts |
+| `data/projects_by_dependents.csv`, `data/dependencies_by_dependents.csv` | the sample ranked by dependents and its 1,461 dependency edges |
+| `data/weak_packages.csv` | release history, maintainers, vulnerabilities and Scorecard detail for the 12 shared weak packages |
+| `data/project_scorecards_extra.json` | Scorecard results for projects first seen in the dependents sample |
 | `data/project_scorecards.json` | Scorecard overall score and per-check breakdown for all 3,345 projects touched, parents and dependencies |
 
 ## Notes on the APIs

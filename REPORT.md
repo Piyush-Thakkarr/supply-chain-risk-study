@@ -8,6 +8,26 @@ sample frame. No Scorecard runs and no GUAC instance: both are replaced by deps.
 precomputed scores and resolved graphs, which is the main shortcut here and is stated
 again under Limits.
 
+## In short
+
+- **Projects people actually depend on have much cleaner trees.** Ranked by how many packages
+  depend on them rather than by stars, npm and PyPI projects scoring 7.0 or above have a median
+  of **11%** weak dependencies, and the link between a project's score and its dependencies is
+  stronger (r = -0.64). The star-ranked sample, half of which have fewer than 100 dependents,
+  had made inherited risk look much worse (median 63% weak against 40%).
+- **The same small weak packages show up under both samples**: pyyaml, h11, mdurl,
+  annotated-types, function-bind and hasown.
+- **Low scores on those packages mostly describe their size, not neglect.** None of the 12 most
+  shared ones has a known vulnerability in its latest release, 7 of the 8 npm ones have a single
+  maintainer, and all 12 fail the checks a one-person library structurally cannot pass.
+- **SBOM-based pipelines miss data in ways that matter.** Syft read no `pyproject.toml`, so 4 of 8
+  Python projects came out empty; 3 of 10 npm libraries commit no lockfile; and the Syft version
+  changed the result for 5 of 27 projects. Syft does recover Go's indirect dependencies, which
+  deps.dev cannot.
+- **Scores are not fixed facts.** deps.dev's Scorecard results date from 24 August 2026, and the
+  two official sources disagree enough that about one classification in 14 depends on which
+  one was asked.
+
 ## Sample
 
 Fixed and written to `data/sample.json` before any score was fetched:
@@ -92,8 +112,9 @@ fewer weak dependencies, a moderate relationship rather than a strong one:
 
 The qualification is the size of what is left. The best-scoring band still sits at a median
 of **37% weak dependencies**, and the median project across the sample is at **60%**. Three
-projects out of 59 reach zero. Good practice at the top of the tree buys a cleaner tree
-underneath, not a clean one.
+projects out of 59 reach zero. In this sample, good practice at the top of the tree buys a
+cleaner tree underneath, not a clean one. The next-but-one section shows how much of that is the
+sample: ranked by dependents instead of stars, the top band falls to 11%.
 
 Project scores themselves: median 5.4, mean 5.48, range 2.1 to 9.4.
 
@@ -119,6 +140,70 @@ Project scores themselves: median 5.4, mean 5.48, range 2.1 to 9.4.
 Yes. Twelve low-scoring utility packages are each reached by between 13 and 16 of the 90
 otherwise unrelated projects. These are the shared weak points BEAR asks about, and they
 are almost all tiny single-purpose libraries rather than large projects.
+
+## Does the sample change the answer?
+
+BEAR's first open question is how to choose a fair sample, and whether OpenSSF Criticality Score
+could help. Its published snapshots turned out not to be readable: the bucket lists them, the
+newest is dated 2025.07.25, and every download of it answers 403. Reaching it needs BigQuery with a
+Google Cloud account, or running the tool with a GitHub token.
+
+The strongest input to Criticality Score is how many other packages depend on a project, and
+deps.dev serves that openly for npm and PyPI, though not for Go. So the same 500-repository frame
+per language was ranked by number of dependents instead of stars, and the top 30 per ecosystem
+taken (`scripts/06_resample_by_dependents.py`).
+
+The star sample was a poor sample. Half of its npm and PyPI projects have fewer than 100
+dependents (14 of 30 and 16 of 30); the median is 137 for npm and 90 for PyPI, against 6,858 and
+2,656 when ranked by dependents. Only 6 and 10 projects are in both, and none of the 12 thin or
+mirror packages survives the change.
+
+| npm and PyPI | ranked by stars | ranked by dependents |
+|---|---|---|
+| projects usable | 36 | 48 |
+| project score against share of weak dependencies | r = -0.56 | r = -0.64 |
+| median share of weak dependencies | 63% | **40%** |
+| median for projects scoring below 5.0 | 72% (n=17) | 80% (n=13) |
+| median for projects scoring 5.0 to 7.0 | 32% (n=10) | 35% (n=23) |
+| median for projects scoring 7.0 and above | 33% (n=9) | **11%** (n=12) |
+| dependency edges with no Scorecard | 15% | 18% |
+
+So the headline of the star sample overstated inherited risk where it matters most. Among
+packages that thousands of others depend on, a good Scorecard score goes with a clean tree:
+the top band sits at 11% weak. Poorly scored projects stay as bad as before. The shared weak
+points hold, though: python-dateutil and pyyaml each sit under 9 of the 60, and h11, mdurl,
+annotated-types, function-bind and hasown under 5 to 7, which is most of the list from the star
+sample.
+
+## Fair reporting: neglected, or small and finished?
+
+BEAR asks how to show where help is needed without shaming maintainers. The 12 most shared weak
+packages from Question 3, checked against their registries, OSV and their Scorecard detail
+(`scripts/07_fair_reporting.py`):
+
+| | of 12 |
+|---|---|
+| known vulnerabilities in the latest release | 0 |
+| released in the last year | 4 |
+| last release more than two years ago | 4 |
+| fail CII-Best-Practices, Pinned-Dependencies and SAST | 12 |
+| fail Code-Review | 10 |
+| npm packages with a single listed maintainer | 7 of 8 |
+
+Three of them, gopd, get-intrinsic and has-symbols, sit in the same GitHub account.
+
+A single maintainer cannot pass Code-Review, which counts changes approved by someone else, and
+a finished library with nothing left to change scores 0 on Maintained, which counts commits and
+issue activity in the last 90 days. A "needs help" list ranked by
+overall Scorecard would mostly point at one-person, finished libraries with no known
+vulnerabilities. Reporting release activity, vulnerabilities and maintainer count beside the
+check-level results, rather than the overall score alone, separates "needs help" from "small and
+done".
+
+One trap worth recording: pyyaml shows Maintained 0 and shipped a release two days before this
+study. That is not Scorecard being wrong. All these results are dated 24 August 2026, before that
+release, and the only two packages that did release in the 90 days before that date, hasown and
+annotated-types, are exactly the two with a nonzero Maintained score.
 
 ## Checking against Syft
 
@@ -171,6 +256,26 @@ The tree doubles, and the weak share rises for 7 of the 9 projects. Nine project
 it, but the direction is one way: direct-only most likely understated Go's inherited risk. 16% of
 the full module list has no Scorecard, close to the 16% of the main analysis.
 
+### Known vulnerabilities in the Syft view
+
+Every package version in those root dependency files, checked against OSV
+(`scripts/08_syft_vulns.py`): 4,277 versions, 160 with at least one known vulnerability.
+
+| | npm (10) | PyPI (8) | Go (9) |
+|---|---|---|---|
+| vulnerable packages in the Syft view | 120 | 20 | 30 |
+| of those, absent from deps.dev's list | 78 | 18 | 14 |
+| vulnerable packages in deps.dev's view | 24 | 0 | 17 |
+| projects clean in deps.dev but not in Syft | 2 | 3 | 2 |
+
+Each view misses what the other sees. Syft finds vulnerable packages deps.dev never lists, but
+most of the npm and PyPI ones are development and build tools: Chart.js's published package has
+one dependency and its lockfile has 1,909, with all 46 of its vulnerable packages among the
+extras. Those reach the project's own build machines rather than the people who install it. The
+other way round, deps.dev shows 8 vulnerable dependencies for Semantic-UI, where Syft sees nothing
+because there is no lockfile. BEAR's "how often do well-scored projects depend on vulnerable
+packages" has two honest answers, one per view, and the pipeline has to choose which it reports.
+
 ## Checks on the result
 
 **The two official Scorecard sources disagree.** 400 projects re-pulled from
@@ -200,6 +305,11 @@ one stable cutoff and 4.0 the worst, and redrawing the sample reversed it. 400 i
 the ordering to hold still. The small version is recorded here because the conclusion it
 suggested was wrong and would have been published.
 
+**Are the two sources only disagreeing about dates?** Every deps.dev result in that check is dated
+24 August 2026, while securityscorecards.dev's range from August 2022 to today. A bigger date gap
+goes with a slightly bigger difference (r = +0.19), but projects scored 31 to 90 days apart still
+match exactly only 69% of the time, so dates explain part of it at most.
+
 **The finding is not an artefact of the threshold.** Share of scored dependencies below
 each cutoff: 19% below 3.0, 46% below 4.0, 61% below 5.0, 74% below 6.0, 86% below 7.0.
 
@@ -210,6 +320,12 @@ the same repository and inheriting the parent's own score. Removing them moves r
 ## Limits
 
 - One day, 90 projects, one snapshot. Nothing here is a finished study.
+- **All Scorecard scores here come from deps.dev and are dated 24 August 2026**, nearly four
+  months before the pull. Anything that changed since, a release or a fixed check, is not seen.
+- The dependents sample covers npm and PyPI only, because deps.dev serves no dependents counts
+  for Go, and it ranks within the same star-limited frame rather than across every package.
+- OpenSSF Criticality Score could not be used: its newest public snapshot is dated 2025.07.25 and
+  refuses downloads.
 - **deps.dev serves no resolved dependency graphs for Go.** `:dependencies` returns 404 for
   every Go module; only declared `go.mod` requirements are available. Go is therefore
   direct-only in the main analysis, while npm and PyPI are full transitive graphs. The Syft
@@ -245,4 +361,7 @@ Scorecard breakdown the first table needs and the scores the source-agreement ch
 against. `sample.json` holds the sample rule and the selection statistics, written before any
 score was fetched. `scripts/03_analyse.py` prints every number above from those files alone, except the Syft section,
 which `scripts/05_syft_check.py` reproduces into `syft_comparison.csv` and `go_indirect.csv`. `syft_versions.csv`
-holds the v1.18.1 against v1.58.0 counts.
+holds the v1.18.1 against v1.58.0 counts, and `syft_root_packages.csv` the packages Syft found.
+`scripts/06` to `08` reproduce the sample, fair-reporting and vulnerability sections into
+`projects_by_dependents.csv`, `dependencies_by_dependents.csv`, `frame_resolved.json` and
+`weak_packages.csv`; scorecards first seen there are in `project_scorecards_extra.json`.
